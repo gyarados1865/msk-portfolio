@@ -3,7 +3,7 @@ import { CopyButton } from '../components/CopyButton'
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { certifications, published } from '../data/content'
+import { certifications, published } from '../data/public'
 import { groupCertifications, searchCertifications } from '../lib/content'
 
 export function CertificationsPage() {

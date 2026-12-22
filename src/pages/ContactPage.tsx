@@ -19,6 +19,9 @@ const initialValues: FormValues = {
 }
 
 export function ContactPage() {
+  const deliveryEnabled = Boolean(
+    import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim(),
+  )
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>(
@@ -84,17 +87,9 @@ export function ContactPage() {
         title="Contact — Muhammad Sibtain Khan"
         description="Contact Muhammad Sibtain Khan."
       />
-      <SectionHeading
-        eyebrow="Contact"
-        title="Let’s talk about the work."
-        intro="Use the form for a real message. It will never show a success state unless the delivery service confirms it."
-      />
+      <SectionHeading eyebrow="Contact" title="Let’s talk about the work." />
       <div className="contact-grid">
         <div className="contact-aside">
-          <p className="muted">
-            Public contact details will be added once the owner confirms which
-            channels to publish.
-          </p>
           <div className="contact-links">
             {import.meta.env.VITE_PUBLIC_EMAIL && (
               <a href={`mailto:${import.meta.env.VITE_PUBLIC_EMAIL}`}>
@@ -119,89 +114,106 @@ export function ContactPage() {
                 GitHub ↗
               </a>
             )}
-            {!import.meta.env.VITE_PUBLIC_EMAIL &&
+            {import.meta.env.VITE_WHATSAPP_URL && (
+              <a
+                href={import.meta.env.VITE_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp ↗
+              </a>
+            )}
+            {!deliveryEnabled &&
+              !import.meta.env.VITE_WHATSAPP_URL &&
+              !import.meta.env.VITE_PUBLIC_EMAIL &&
               !import.meta.env.VITE_LINKEDIN_URL &&
               !import.meta.env.VITE_GITHUB_URL && (
-                <span className="muted">Contact links are not configured.</span>
+                <span className="muted">
+                  Contact details will be available soon.
+                </span>
               )}
           </div>
         </div>
-        <form className="contact-form" onSubmit={handleSubmit} noValidate>
-          <div className="honeypot" aria-hidden="true">
+        {deliveryEnabled && (
+          <form className="contact-form" onSubmit={handleSubmit} noValidate>
+            <div className="honeypot" aria-hidden="true">
+              <label>
+                Website
+                <input
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={values.website}
+                  onChange={(event) => update('website', event.target.value)}
+                />
+              </label>
+            </div>
             <label>
-              Website
+              Name
               <input
-                tabIndex={-1}
-                autoComplete="off"
-                value={values.website}
-                onChange={(event) => update('website', event.target.value)}
+                value={values.name}
+                onChange={(event) => update('name', event.target.value)}
+                aria-invalid={Boolean(errors.name)}
               />
+              {errors.name && (
+                <small className="error-text">{errors.name}</small>
+              )}
             </label>
-          </div>
-          <label>
-            Name
-            <input
-              value={values.name}
-              onChange={(event) => update('name', event.target.value)}
-              aria-invalid={Boolean(errors.name)}
-            />
-            {errors.name && <small className="error-text">{errors.name}</small>}
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              value={values.email}
-              onChange={(event) => update('email', event.target.value)}
-              aria-invalid={Boolean(errors.email)}
-            />
-            {errors.email && (
-              <small className="error-text">{errors.email}</small>
-            )}
-          </label>
-          <label>
-            Subject
-            <input
-              value={values.subject}
-              onChange={(event) => update('subject', event.target.value)}
-              aria-invalid={Boolean(errors.subject)}
-            />
-            {errors.subject && (
-              <small className="error-text">{errors.subject}</small>
-            )}
-          </label>
-          <label>
-            Message
-            <textarea
-              rows={6}
-              value={values.message}
-              onChange={(event) => update('message', event.target.value)}
-              aria-invalid={Boolean(errors.message)}
-            />
-            {errors.message && (
-              <small className="error-text">{errors.message}</small>
-            )}
-          </label>
-          <button
-            className="button button-primary"
-            disabled={state === 'loading'}
-            type="submit"
-          >
-            {state === 'loading' ? 'Sending…' : 'Send message ↗'}
-          </button>
-          {feedback && (
-            <p
-              className={
-                state === 'success'
-                  ? 'form-feedback success-text'
-                  : 'form-feedback error-text'
-              }
-              role="status"
+            <label>
+              Email
+              <input
+                type="email"
+                value={values.email}
+                onChange={(event) => update('email', event.target.value)}
+                aria-invalid={Boolean(errors.email)}
+              />
+              {errors.email && (
+                <small className="error-text">{errors.email}</small>
+              )}
+            </label>
+            <label>
+              Subject
+              <input
+                value={values.subject}
+                onChange={(event) => update('subject', event.target.value)}
+                aria-invalid={Boolean(errors.subject)}
+              />
+              {errors.subject && (
+                <small className="error-text">{errors.subject}</small>
+              )}
+            </label>
+            <label>
+              Message
+              <textarea
+                rows={6}
+                value={values.message}
+                onChange={(event) => update('message', event.target.value)}
+                aria-invalid={Boolean(errors.message)}
+              />
+              {errors.message && (
+                <small className="error-text">{errors.message}</small>
+              )}
+            </label>
+            <button
+              className="button button-primary"
+              disabled={state === 'loading'}
+              type="submit"
             >
-              {feedback}
-            </p>
-          )}
-        </form>
+              {state === 'loading' ? 'Sending…' : 'Send message ↗'}
+            </button>
+            {feedback && (
+              <p
+                className={
+                  state === 'success'
+                    ? 'form-feedback success-text'
+                    : 'form-feedback error-text'
+                }
+                role="status"
+              >
+                {feedback}
+              </p>
+            )}
+          </form>
+        )}
       </div>
     </div>
   )

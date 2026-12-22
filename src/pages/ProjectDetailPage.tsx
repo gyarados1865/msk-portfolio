@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { StatusBadge } from '../components/StatusBadge'
-import { projects } from '../data/content'
+import { projects } from '../data/public'
 
 export function ProjectDetailPage() {
   const { slug } = useParams()
@@ -12,6 +12,7 @@ export function ProjectDetailPage() {
       <div className="page-container page-top">
         <RouteMeta
           title="Project unavailable — Muhammad Sibtain Khan"
+          noindex
           description="This project is not publicly available."
         />
         <EmptyState title="Project unavailable">

@@ -1,5 +1,8 @@
 node_modules/
 .vite/
+.vercel/
+supabase/.temp/
+supabase/.branches/
 dist/
 coverage/
 .env

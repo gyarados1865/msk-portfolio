@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { profile } from '../data/content'
+import { profile } from '../data/public'
 
 export function AboutPage() {
   return (

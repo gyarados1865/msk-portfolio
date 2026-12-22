@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { profile, projects, published, skills } from '../data/content'
+import { profile, projects, published, skills } from '../data/public'
 import { ProjectCard } from '../components/ProjectCard'
 
 export function HomePage() {
@@ -16,14 +16,17 @@ export function HomePage() {
       />
       <section className="hero page-container">
         <div className="hero-copy">
-          <p className="eyebrow">Software development portfolio</p>
+          <p className="eyebrow">Portfolio</p>
           <h1>
             {profile.name}
             <span className="accent-dot">.</span>
           </h1>
-          <p className="hero-placeholder">
-            Profile details are being verified and will be published here.
-          </p>
+          {profile.verified && profile.headline && (
+            <p className="hero-placeholder">{profile.headline}</p>
+          )}
+          {profile.verified && profile.intro && (
+            <p className="lede">{profile.intro}</p>
+          )}
           <div className="button-row">
             <Link className="button button-primary" to="/projects">
               View my work <span>↗</span>
@@ -32,10 +35,12 @@ export function HomePage() {
               Contact me
             </Link>
           </div>
-          <div className="hero-meta">
-            <span>{profile.location}</span>
-            <span>BS Computer Science</span>
-          </div>
+          {profile.verified && (profile.location || profile.education) && (
+            <div className="hero-meta">
+              {profile.location && <span>{profile.location}</span>}
+              {profile.education && <span>{profile.education}</span>}
+            </div>
+          )}
         </div>
         <div className="portrait-frame">
           <div className="portrait-glow" />

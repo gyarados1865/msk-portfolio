@@ -6,6 +6,7 @@ export function NotFoundPage() {
     <div className="page-container page-top not-found">
       <RouteMeta
         title="Page not found — Muhammad Sibtain Khan"
+        noindex
         description="The requested page could not be found."
       />
       <p className="eyebrow">404</p>

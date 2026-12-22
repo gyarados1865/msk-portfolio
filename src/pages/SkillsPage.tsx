@@ -1,7 +1,7 @@
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { skills, published } from '../data/content'
+import { skills, published } from '../data/public'
 
 export function SkillsPage() {
   const groups = published(skills).reduce<Record<string, typeof skills>>(
