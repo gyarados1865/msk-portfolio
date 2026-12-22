@@ -1,0 +1,32 @@
+type RequestLike = {
+  method?: string
+  headers: Record<string, string | string[] | undefined>
+}
+type ResponseLike = {
+  status: (code: number) => ResponseLike
+  json: (body: unknown) => void
+}
+
+export default async function handler(req: RequestLike, res: ResponseLike) {
+  if (req.method !== 'POST')
+    return res.status(405).json({ error: 'Method not allowed' })
+  const token = req.headers.authorization?.replace(/^Bearer\s+/i, '')
+  const supabaseUrl = process.env.SUPABASE_URL
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+  const deployHook = process.env.VERCEL_DEPLOY_HOOK_URL
+  if (!token || !supabaseUrl || !supabaseAnonKey || !deployHook)
+    return res.status(503).json({ error: 'Publish service is not configured' })
+  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` },
+  })
+  if (!userResponse.ok)
+    return res.status(401).json({ error: 'Owner session is invalid' })
+  const ownerId = process.env.SUPABASE_OWNER_ID
+  const user = (await userResponse.json()) as { id?: string }
+  if (!ownerId || user.id !== ownerId)
+    return res.status(403).json({ error: 'Owner access required' })
+  const deployResponse = await fetch(deployHook, { method: 'POST' })
+  if (!deployResponse.ok)
+    return res.status(502).json({ error: 'Deploy hook failed' })
+  return res.status(200).json({ ok: true })
+}
