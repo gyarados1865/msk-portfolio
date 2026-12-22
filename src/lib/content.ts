@@ -1,0 +1,55 @@
+import type { Certification, Project } from '../types/content'
+
+export type ProjectFilters = {
+  category: string
+  technology: string
+  status: string
+}
+
+export function filterProjects(
+  projects: Project[],
+  filters: ProjectFilters,
+): Project[] {
+  return projects.filter(
+    (project) =>
+      (!filters.category || project.category === filters.category) &&
+      (!filters.status || project.status === filters.status) &&
+      (!filters.technology || project.stack.includes(filters.technology)),
+  )
+}
+
+export function groupCertifications(
+  items: Certification[],
+): Record<string, Certification[]> {
+  return items.reduce<Record<string, Certification[]>>((groups, item) => {
+    groups[item.issuer] ??= []
+    groups[item.issuer].push(item)
+    return groups
+  }, {})
+}
+
+export function searchCertifications(
+  items: Certification[],
+  query: string,
+): Certification[] {
+  const normalized = query.trim().toLowerCase()
+  return normalized
+    ? items.filter((item) => item.title.toLowerCase().includes(normalized))
+    : items
+}
+
+export function validateContact(values: {
+  name: string
+  email: string
+  subject: string
+  message: string
+}): Record<string, string> {
+  const errors: Record<string, string> = {}
+  if (!values.name.trim()) errors.name = 'Name is required.'
+  if (!/^\S+@\S+\.\S+$/.test(values.email.trim()))
+    errors.email = 'Enter a valid email address.'
+  if (!values.subject.trim()) errors.subject = 'Subject is required.'
+  if (values.message.trim().length < 10)
+    errors.message = 'Message must be at least 10 characters.'
+  return errors
+}

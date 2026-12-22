@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+commit_msg=$(head -n 1 "$1")
+echo "$commit_msg" | grep -Eq '^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\([^)]+\))?: .+' || {
+  echo "Commit message must use Conventional Commits."
+  exit 1
+}

@@ -1,0 +1,78 @@
+export type Verification = {
+  verified: boolean
+  source?: string
+}
+
+export type Profile = Verification & {
+  name: string
+  headline: string
+  intro: string
+  location: string
+  education: string
+  semester: string
+  bio: string
+  interests: string[]
+  goals: string[]
+  currentLearning: string[]
+}
+
+export type SkillCategory =
+  | 'Frontend'
+  | 'Backend'
+  | 'Mobile'
+  | 'Databases'
+  | 'Languages'
+  | 'Tools'
+  | 'APIs and Integrations'
+
+export type Skill = Verification & {
+  id: string
+  name: string
+  category: SkillCategory
+  level?: 'Learning' | 'Familiar' | 'Working Knowledge' | 'Proficient'
+}
+
+export type Project = Verification & {
+  id: string
+  slug: string
+  name: string
+  category: 'Academic' | 'Personal' | 'Industrial Training' | 'Final Year'
+  status: 'In progress' | 'Completed' | 'Archived'
+  summary: string
+  overview: string
+  problem: string
+  solution: string
+  features: string[]
+  stack: string[]
+  contribution: string
+  screenshots: string[]
+  githubUrl?: string
+  liveUrl?: string
+}
+
+export type Experience = Verification & {
+  id: string
+  organization: string
+  role: string
+  type: string
+  location: string
+  startDate: string
+  endDate?: string
+  responsibilities: string[]
+  achievements: string[]
+  technologies: string[]
+}
+
+export type Certification = Verification & {
+  id: string
+  title: string
+  issuer: 'Microsoft' | 'Anthropic' | 'Google' | 'Other'
+  completionDate: string
+  expiry?: string
+  certificateImage?: string
+  badge?: string
+  credentialId?: string
+  verificationCode?: string
+  verificationUrl?: string
+  skills: string[]
+}
