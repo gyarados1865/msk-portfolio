@@ -55,20 +55,26 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <div>
-          <p className="footer-signoff">Built with care.</p>
-          <p className="muted">
-            Content is published only after owner verification.
-          </p>
-        </div>
         <Link
           className="owner-login"
           to="/admin"
           aria-label="Owner login"
           title="Owner login"
         >
-          ⌁
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+          </svg>
         </Link>
+        <p className="footer-signoff">Muhammad Sibtain Khan</p>
       </footer>
     </div>
   )

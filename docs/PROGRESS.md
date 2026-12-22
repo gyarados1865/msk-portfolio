@@ -49,3 +49,6 @@
 ## M7 — Pending external deployment
 
 - Vercel project/domain and production environment variables are not configured from this workspace.
+- Deployment preparation on `fix/production-deployment` uses a verified build snapshot, pre-rendered HTML, generated canonical and social metadata, and an owner check before showing the editor. The contact form stays hidden until Web3Forms is configured.
+- Local checks found 14 passing tests, including mocked owner and non-owner publish requests. The local build produced eight route documents. A scan of the output found no draft location, education, training organization, or Matchify text.
+- Still pending are the signed-in Vercel deployment, a dedicated Supabase project, live access-policy tests, full create/edit/delete and upload workflows, inbox delivery, and mobile and desktop verification. The provider CLI cache and local links are ignored by Git.

@@ -1,0 +1,11 @@
+.env*
+.vite/
+.agents/
+.husky/
+.github/
+docs/
+supabase/.temp/
+supabase/.branches/
+supabase/migrations/
+coverage/
+dist/

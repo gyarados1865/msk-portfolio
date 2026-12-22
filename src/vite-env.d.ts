@@ -9,8 +9,6 @@ interface ImportMetaEnv {
   readonly VITE_WEB3FORMS_ACCESS_KEY?: string
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
-  readonly VITE_SUPABASE_OWNER_ID?: string
-  readonly VITE_VERCEL_PUBLISH_ENDPOINT?: string
 }
 
 interface ImportMeta {

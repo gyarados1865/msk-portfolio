@@ -3,7 +3,7 @@ import { EmptyState } from '../components/EmptyState'
 import { ProjectCard } from '../components/ProjectCard'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { projects, published } from '../data/content'
+import { projects, published } from '../data/public'
 import { filterProjects } from '../lib/content'
 
 export function ProjectsPage() {

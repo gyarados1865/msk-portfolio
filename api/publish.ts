@@ -10,11 +10,15 @@ type ResponseLike = {
 export default async function handler(req: RequestLike, res: ResponseLike) {
   if (req.method !== 'POST')
     return res.status(405).json({ error: 'Method not allowed' })
-  const token = req.headers.authorization?.replace(/^Bearer\s+/i, '')
-  const supabaseUrl = process.env.SUPABASE_URL
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+  const header = req.headers.authorization
+  const token =
+    typeof header === 'string' && /^Bearer\s+(\S+)$/i.exec(header)?.[1]
+  if (!token) return res.status(401).json({ error: 'Owner session required' })
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  const supabaseAnonKey =
+    process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
   const deployHook = process.env.VERCEL_DEPLOY_HOOK_URL
-  if (!token || !supabaseUrl || !supabaseAnonKey || !deployHook)
+  if (!supabaseUrl || !supabaseAnonKey || !deployHook)
     return res.status(503).json({ error: 'Publish service is not configured' })
   const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
     headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` },

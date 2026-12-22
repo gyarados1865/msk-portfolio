@@ -15,30 +15,51 @@ export function AdminPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [session, setSession] = useState(false)
+  const [owner, setOwner] = useState(false)
   const [rows, setRows] = useState<ContentRow[]>([])
   const [status, setStatus] = useState('')
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setSession(Boolean(data.session)))
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => setSession(Boolean(nextSession)),
+    const client = supabase
+    let version = 0
+    const { data: listener } = client.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        const current = ++version
+        setSession(Boolean(nextSession))
+        setOwner(false)
+        setRows([])
+        if (!nextSession) return
+        setStatus('Checking access…')
+        // Wait until the auth callback releases the Supabase session lock.
+        window.setTimeout(async () => {
+          if (current !== version) return
+          const access = await client.rpc('is_owner')
+          if (current !== version) return
+          if (access.error || access.data !== true) {
+            setStatus('Owner access required.')
+            return
+          }
+          const { data, error } = await client
+            .from('content_items')
+            .select('id,kind,slug,payload,is_published')
+            .order('kind')
+          if (current !== version) return
+          if (error) {
+            setStatus('Could not load content.')
+            return
+          }
+          setRows(data as ContentRow[])
+          setOwner(true)
+          setStatus('')
+        }, 0)
+      },
     )
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      version++
+      listener.subscription.unsubscribe()
+    }
   }, [])
-  useEffect(() => {
-    if (!supabase || !session) return
-    supabase
-      .from('content_items')
-      .select('id,kind,slug,payload,is_published')
-      .order('kind')
-      .then(({ data, error }) => {
-        if (error) setStatus(error.message)
-        else setRows((data as ContentRow[]) || [])
-      })
-  }, [session])
 
   async function signIn(event: React.FormEvent) {
     event.preventDefault()
@@ -48,7 +69,8 @@ export function AdminPage() {
       email,
       password,
     })
-    setStatus(error ? error.message : 'Signed in.')
+    if (error) setStatus(error.message)
+    else setPassword('')
   }
   async function signOut() {
     await supabase?.auth.signOut()
@@ -61,6 +83,8 @@ export function AdminPage() {
       .from('content_items')
       .update({ is_published: !row.is_published })
       .eq('id', row.id)
+      .select('id')
+      .single()
     if (error) setStatus(error.message)
     else
       setRows((current) =>
@@ -76,18 +100,22 @@ export function AdminPage() {
     const { data } = (await supabase?.auth.getSession()) || {
       data: { session: null },
     }
-    const response = await fetch(
-      import.meta.env.VITE_VERCEL_PUBLISH_ENDPOINT || '/api/publish',
-      {
+    try {
+      const response = await fetch('/api/publish', {
         method: 'POST',
         headers: data.session
           ? { Authorization: `Bearer ${data.session.access_token}` }
           : {},
-      },
-    )
-    setStatus(
-      response.ok ? 'Publish request accepted.' : 'Publish request failed.',
-    )
+      })
+      const result = await response.json()
+      setStatus(
+        response.ok && result.ok === true
+          ? 'Publish request accepted.'
+          : 'Publish request failed.',
+      )
+    } catch {
+      setStatus('Publish service unavailable.')
+    }
   }
 
   return (
@@ -135,6 +163,13 @@ export function AdminPage() {
           </button>
           {status && <p role="status">{status}</p>}
         </form>
+      ) : !owner ? (
+        <div>
+          <p role="status">{status}</p>
+          <button className="button button-quiet" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       ) : (
         <div className="admin-editor">
           <div className="admin-toolbar">
@@ -149,9 +184,8 @@ export function AdminPage() {
             </div>
           </div>
           <p className="muted">
-            Content records are stored as typed JSON payloads in Supabase.
-            Add/edit/delete flows can be extended without exposing the
-            service-role key.
+            Only verified records marked for publication appear after a
+            successful rebuild.
           </p>
           <div className="admin-table">
             {rows.length ? (
@@ -161,8 +195,18 @@ export function AdminPage() {
                     <strong>{row.kind}</strong>
                     <small>{row.slug}</small>
                   </span>
-                  <button className="text-button" onClick={() => toggle(row)}>
-                    {row.is_published ? 'Hide' : 'Publish'}
+                  <button
+                    className="text-button"
+                    disabled={
+                      !row.is_published && row.payload?.verified !== true
+                    }
+                    onClick={() => toggle(row)}
+                  >
+                    {row.is_published
+                      ? 'Hide'
+                      : row.payload?.verified === true
+                        ? 'Include'
+                        : 'Unverified'}
                   </button>
                 </div>
               ))

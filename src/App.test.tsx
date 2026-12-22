@@ -1,6 +1,6 @@
 import { MemoryRouter } from 'react-router-dom'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { CopyButton } from './components/CopyButton'
 import {
@@ -10,6 +10,33 @@ import {
 } from './lib/content'
 
 describe('portfolio application', () => {
+  it('keeps unconfirmed profile and training details out of public pages', () => {
+    const view = render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(view.container).not.toHaveTextContent(/Attock|BS Computer Science/i)
+    fireEvent.click(view.getByRole('link', { name: 'Experience' }))
+    expect(view.container).not.toHaveTextContent(/DecodeLabs/i)
+    view.unmount()
+  })
+
+  it('hides the send button when delivery is unavailable', () => {
+    vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', '')
+    try {
+      const view = render(
+        <MemoryRouter initialEntries={['/contact']}>
+          <App />
+        </MemoryRouter>,
+      )
+      expect(view.queryByRole('button', { name: /send message/i })).toBeNull()
+      view.unmount()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('navigates to the projects route', () => {
     render(
       <MemoryRouter initialEntries={['/']}>

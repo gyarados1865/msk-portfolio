@@ -1,7 +1,7 @@
 import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { experience, published } from '../data/content'
+import { experience, published } from '../data/public'
 
 export function ExperiencePage() {
   const items = published(experience)
@@ -38,9 +38,8 @@ export function ExperiencePage() {
           ))}
         </div>
       ) : (
-        <EmptyState>
-          DecodeLabs role, dates, location, responsibilities, achievements, and
-          technologies still need verification.
+        <EmptyState title="No experience entries published yet">
+          Check back for updates to the timeline.
         </EmptyState>
       )}
     </div>
