@@ -44,6 +44,7 @@
 ## M6 — Checks complete locally; hosted audit pending
 
 - Automated checks pass locally. Lighthouse and production security tests require a deployed URL.
+- Upgraded Vitest to `5.1.2` and jsdom to `31.3.0`; `npm audit` and `npm audit --omit=dev` now report 0 vulnerabilities.
 
 ## M7 — Pending external deployment
 
