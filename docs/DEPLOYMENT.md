@@ -16,7 +16,6 @@ The free project `msk-portfolio` (ref `lgunnwdzmipkybxnwuxr`) is separate from T
 
 - **Schema:** `supabase db push --remote=<ref>` applies `supabase/migrations/`.
 - **Sign-in settings:** `supabase config push --remote=<ref>` applies `supabase/config.toml`. Public sign-ups are off.
-- **Drafts:** `supabase/drafts.sql` loads private, unconfirmed starting records.
 - **Backup:** `npm run content:export` saves published records to `supabase/content-export.json`. Drafts are private and are not included.
 - **Security check:** `npm run verify:security` tests live permissions with temporary accounts. Pass `SUPABASE_SECRET_KEY` for that one command only; never store it in a `VITE_` variable. Do not run it while a deployment is building: the build can read its temporary records and fail.
 
