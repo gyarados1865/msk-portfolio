@@ -1,15 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { randomUUID } from 'expo-crypto'
 import * as DocumentPicker from 'expo-document-picker'
-import { File } from 'expo-file-system'
+import { File, Paths } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
 import { Platform } from 'react-native'
-import type { Field } from '../../src/lib/editor'
 import type { Kind } from '../../src/lib/rows'
 
 export const bucket = 'content-media'
-const longestSide = 1800
+const editSide = 3000
 const limit = 5 * 1024 * 1024
 type Upload = { data: ArrayBuffer; type: string; extension: string }
 
@@ -19,41 +18,65 @@ async function read(uri: string) {
     : new File(uri).arrayBuffer()
 }
 
-/** Shrinks a photo. Saving it again also drops hidden location data. */
-async function preparePhoto(photo: ImagePicker.ImagePickerAsset) {
+/** Opens the phone's files. Returns nothing if the owner cancels. */
+export async function pickPdf(): Promise<Upload | undefined> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: 'application/pdf',
+  })
+  if (result.canceled) return
+  const data = await read(result.assets[0].uri)
+  return { data, type: 'application/pdf', extension: 'pdf' }
+}
+
+/** Opens the phone's photos. The list is empty if the owner cancels. */
+export async function pickPhotos(several: boolean) {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsMultipleSelection: several,
+  })
+  return result.canceled ? [] : result.assets
+}
+
+/** Makes a photo small enough to edit smoothly, as a data address. */
+export async function openPhoto(photo: ImagePicker.ImagePickerAsset) {
   const context = ImageManipulator.manipulate(photo.uri)
-  if (Math.max(photo.width, photo.height) > longestSide)
+  if (Math.max(photo.width, photo.height) > editSide)
     context.resize(
-      photo.width >= photo.height
-        ? { width: longestSide }
-        : { height: longestSide },
+      photo.width >= photo.height ? { width: editSide } : { height: editSide },
     )
   const image = await context.renderAsync()
   const saved = await image.saveAsync({
     format: SaveFormat.WEBP,
-    compress: 0.86,
+    compress: 0.95,
+    base64: true,
   })
-  return { data: await read(saved.uri), type: 'image/webp', extension: 'webp' }
+  // Browsers return a whole data address here. Phones return only the text.
+  const text = saved.base64 ?? ''
+  return text.startsWith('data:') ? text : 'data:image/webp;base64,' + text
 }
 
-/** Opens the phone's picker. Returns nothing if the owner cancels. */
-export async function pick(field: Field): Promise<Upload[]> {
-  if (field.type === 'file') {
-    const result = await DocumentPicker.getDocumentAsync({
-      type: 'application/pdf',
+/** Turns the editor's result into an upload. */
+export async function editedPhoto(image: string): Promise<Upload> {
+  const text = image.slice(image.indexOf(',') + 1)
+  const webp = { type: 'image/webp', extension: 'webp' }
+  if (image.startsWith('data:image/webp'))
+    return {
+      ...webp,
+      data: Uint8Array.from(atob(text), (part) => part.charCodeAt(0)).buffer,
+    }
+  // iPhones give a PNG, which is much larger.
+  const file = new File(Paths.cache, randomUUID() + '.png')
+  file.write(text, { encoding: 'base64' })
+  try {
+    const picture = await ImageManipulator.manipulate(file.uri).renderAsync()
+    const saved = await picture.saveAsync({
+      format: SaveFormat.WEBP,
+      compress: 0.86,
     })
-    if (result.canceled) return []
-    const data = await read(result.assets[0].uri)
-    return [{ data, type: 'application/pdf', extension: 'pdf' }]
+    return { ...webp, data: await read(saved.uri) }
+  } finally {
+    file.delete()
   }
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    allowsMultipleSelection: field.type === 'images',
-  })
-  if (result.canceled) return []
-  const uploads: Upload[] = []
-  for (const photo of result.assets) uploads.push(await preparePhoto(photo))
-  return uploads
 }
 
 export async function upload(client: SupabaseClient, kind: Kind, file: Upload) {

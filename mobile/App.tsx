@@ -139,14 +139,17 @@ function Manager({ client }: { client: SupabaseClient }) {
         {...editing}
         rows={rows}
         onCancel={() => setEditing(undefined)}
-        onSaved={(saved) => {
-          setRows((current) =>
-            current.some((item) => item.id === saved.id)
-              ? current.map((item) => (item.id === saved.id ? saved : item))
-              : [...current, saved],
-          )
+        onSaved={(saved, message) => {
+          setRows((current) => [
+            ...current.map(
+              (item) => saved.find(({ id }) => id === item.id) ?? item,
+            ),
+            ...saved.filter(
+              ({ id }) => !current.some((item) => item.id === id),
+            ),
+          ])
           setEditing(undefined)
-          setStatus('Saved. Publish to update the website.')
+          setStatus(message)
         }}
       />
     )

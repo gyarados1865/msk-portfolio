@@ -1,4 +1,4 @@
-import { toIsoDate } from './dates'
+import { isBefore, toIsoDate, toPeriodDate } from './dates'
 import type {
   Certification,
   Contact,
@@ -90,16 +90,21 @@ export function parseRow(row: Row): ParsedRow {
     if (!value) throw new Error('Invalid ' + field + ' for ' + row.slug)
     return value
   }
-  const date = (field: string, required = false) => {
+  const date = (field: string, required: boolean, read: typeof toIsoDate) => {
     const value = text(field, required)
-    const iso = toIsoDate(value)
+    const iso = read(value)
     if (value && !iso) throw new Error('Invalid date for ' + row.slug)
     return iso
   }
-  const period = (first: string, last: string, required = false) => {
-    const start = date(first, required)
-    const end = date(last)
-    if (start && end && end < start)
+  const period = (
+    first: string,
+    last: string,
+    required = false,
+    read = toPeriodDate,
+  ) => {
+    const start = date(first, required, read)
+    const end = date(last, false, read)
+    if (start && end && isBefore(end, start))
       throw new Error('The end date is before the start date for ' + row.slug)
     return [start, end]
   }
@@ -157,7 +162,12 @@ export function parseRow(row: Row): ParsedRow {
     }
   }
   if (row.kind === 'certification') {
-    const [completionDate, expiry] = period('completionDate', 'expiry', true)
+    const [completionDate, expiry] = period(
+      'completionDate',
+      'expiry',
+      true,
+      toIsoDate,
+    )
     return {
       kind: 'certification',
       item: {

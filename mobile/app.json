@@ -2,7 +2,7 @@
   "expo": {
     "name": "MSK Admin",
     "slug": "msk-portfolio-admin",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -16,6 +16,7 @@
     },
     "android": {
       "package": "app.vercel.mskportfolio.admin",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0b0d10",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -32,6 +33,11 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "018c893c-05c3-42df-999f-91d22b7343bf"
+      }
+    }
   }
 }

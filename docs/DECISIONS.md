@@ -21,3 +21,5 @@
 - The contact form falls back to a Gmail draft when no Web3Forms key is set, and never claims the message was sent.
 - The phone app imports its fields, validation and publish code from `src/lib`, so it cannot drift from the web admin. It holds only public keys; database rules still decide who can write.
 - Each build writes `build.json`, so the web admin and the app can tell when a publish is live.
+- The web admin and the phone app share one picture editor written without a framework. The app shows it in a web view with no network access, from a generated script that a test keeps current.
+- Skills from unconfirmed drafts are not added to Skills, because that page is public. Skills the site does not recognise go under Tools.

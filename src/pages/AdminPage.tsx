@@ -273,14 +273,17 @@ export default function AdminPage() {
           row={editing.row}
           rows={rows}
           onCancel={() => setEditing(null)}
-          onSaved={(saved) => {
-            setRows((current) =>
-              current.some((item) => item.id === saved.id)
-                ? current.map((item) => (item.id === saved.id ? saved : item))
-                : [...current, saved],
-            )
+          onSaved={(saved, message) => {
+            setRows((current) => [
+              ...current.map(
+                (item) => saved.find(({ id }) => id === item.id) ?? item,
+              ),
+              ...saved.filter(
+                ({ id }) => !current.some((item) => item.id === id),
+              ),
+            ])
             setEditing(null)
-            setStatus('Saved. Publish to update the website.')
+            setStatus(message)
           }}
         />
       ) : (

@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { MemoryRouter } from 'react-router-dom'
@@ -10,7 +16,7 @@ import { ImagePreview } from '../src/components/ImagePreview'
 import { fromRows } from '../scripts/public-content'
 import { gmailDraft } from '../src/lib/contact'
 import { filterCertifications } from '../src/lib/content'
-import { formatDay, formatPeriod, toIsoDate } from '../src/lib/dates'
+import { formatDay, formatPeriod, joinDate, toIsoDate } from '../src/lib/dates'
 import { mediaPaths, slugify, toForm, toPayload } from '../src/lib/editor'
 import { parseRow } from '../src/lib/rows'
 import { ExperienceDetail } from '../src/pages/ExperienceDetailPage'
@@ -26,6 +32,11 @@ vi.stubGlobal('createImageBitmap', async () => ({
 const draw = vi.fn()
 HTMLCanvasElement.prototype.getContext = (() => ({
   drawImage: draw,
+  setTransform: () => undefined,
+  clearRect: () => undefined,
+  translate: () => undefined,
+  scale: () => undefined,
+  rotate: () => undefined,
 })) as unknown as typeof HTMLCanvasElement.prototype.getContext
 HTMLCanvasElement.prototype.toBlob = (done) =>
   done(new Blob(['x'], { type: 'image/webp' }))
@@ -139,6 +150,10 @@ it('hides a shown record when its confirmation is withdrawn and removes replaced
   expect(removed).toHaveBeenCalledWith(['project/a.png'])
 })
 
+HTMLDialogElement.prototype.showModal = function () {
+  this.setAttribute('open', '')
+}
+
 it('uploads images, rejects other files and cleans up on cancel', async () => {
   const { client, uploaded, removed } = fakeClient()
   const onCancel = vi.fn()
@@ -160,9 +175,24 @@ it('uploads images, rejects other files and cleans up on cancel', async () => {
   fireEvent.change(input, {
     target: { files: [new File(['x'], 'x.png', { type: 'image/png' })] },
   })
+  const use = await screen.findByRole('button', { name: 'Use picture' })
+  expect(uploaded).not.toHaveBeenCalled()
+  expect(screen.getByText('Saved size: 1800 × 900 pixels')).toBeInTheDocument()
+  await userEvent.click(use)
   expect(await screen.findByAltText('Screenshots 1')).toBeInTheDocument()
   expect(uploaded.mock.calls[0][0]).toMatch(/^project\/.+\.webp$/)
-  expect(draw.mock.calls[0].slice(3)).toEqual([1800, 900])
+
+  // Skipping a picture uploads nothing.
+  fireEvent.change(input, {
+    target: { files: [new File(['x'], 'y.png', { type: 'image/png' })] },
+  })
+  await userEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Cancel',
+    }),
+  )
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(uploaded).toHaveBeenCalledTimes(1)
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   await waitFor(() => expect(onCancel).toHaveBeenCalled())
   expect(removed).toHaveBeenCalledWith([uploaded.mock.calls[0][0]])
@@ -255,8 +285,18 @@ it('reads picker dates and earlier month text', () => {
   expect(toIsoDate('2026-02-31')).toBe('')
   expect(toIsoDate('soon')).toBe('')
   expect(formatDay('2026-03-01')).toBe('1 Mar 2026')
-  expect(formatPeriod('July 2026', '2026-08-20')).toBe('Jul 2026 — Aug 2026')
-  expect(formatPeriod('2026-07-01')).toBe('Jul 2026 — Present')
+  expect(formatPeriod('July 2026', '2026-08-20')).toBe('Jul 2026 — 20 Aug 2026')
+  expect(formatPeriod('2026-07')).toBe('Jul 2026 — Present')
+  expect(formatPeriod('2026-07-01')).toBe('1 Jul 2026 — Present')
+})
+
+it('joins date parts with an optional day', () => {
+  expect(joinDate('2026', '07', '')).toBe('2026-07')
+  expect(joinDate('2026', '07', '14')).toBe('2026-07-14')
+  expect(joinDate('2026', '02', '31')).toBe('2026-02-28')
+  expect(joinDate('', '', '')).toBe('')
+  expect(toIsoDate(joinDate('2026', '', '14'))).toBe('')
+  expect(toIsoDate(joinDate('', '07', '14'))).toBe('')
 })
 
 const entry = {
@@ -275,6 +315,13 @@ it('rejects unusable dates and accepts pictures for experience', () => {
   const parse = (extra: object) =>
     parseRow({ ...entry, payload: { ...entry.payload, ...extra } })
   expect(() => parse({ endDate: '2026-06-01' })).toThrow(/before the start/)
+  // A date without a day only has to fit the other date's month.
+  expect(
+    parse({ startDate: '2026-07-14', endDate: '2026-07' }).item,
+  ).toMatchObject({ startDate: '2026-07-14', endDate: '2026-07' })
+  expect(() =>
+    parse({ startDate: '2026-07-14', endDate: '2026-07-13' }),
+  ).toThrow(/before the start/)
   expect(() => parse({ startDate: 'someday' })).toThrow(/invalid date/i)
   expect(parse({ photos: [root + 'a.webp'] }).item).toMatchObject({
     photos: [root + 'a.webp'],
@@ -294,6 +341,9 @@ it('offers month and year lists, and hides the end while current', async () => {
       onCancel={vi.fn()}
     />,
   )
+  expect(screen.getByLabelText('Start date day')).toHaveValue('01')
+  await userEvent.selectOptions(screen.getByLabelText('Start date day'), '')
+  expect(screen.getByLabelText('End date day')).toHaveValue('12')
   expect(screen.getByLabelText('Start date month')).toHaveValue('07')
   expect(screen.getByLabelText('Start date year')).toHaveValue('2026')
   expect(screen.getByLabelText('Upload pictures')).toBeInTheDocument()

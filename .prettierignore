@@ -4,3 +4,4 @@ coverage
 .vercel
 supabase/.temp
 .git
+mobile/src/picture-editor-script.ts

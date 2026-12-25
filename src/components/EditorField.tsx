@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { joinDate } from '../lib/dates'
 import { lines, mediaPath, type Field } from '../lib/editor'
 import { imageTypes } from '../lib/images'
 
@@ -110,18 +111,31 @@ function Suggestions({ id, items }: { id: string; items: string[] }) {
 }
 
 function MonthField({ field, value, onChange }: Props) {
-  const [year = '', month = ''] = value.split('-')
+  const [year = '', month = '', day = ''] = value.split('-')
+  const days = new Date(Number(year) || 2000, Number(month) || 1, 0).getDate()
   const label = field.label + (field.required ? ' *' : '')
   const thisYear = new Date().getFullYear()
   const years = Array.from({ length: 50 }, (_, index) =>
     String(thisYear + 1 - index),
   )
   if (year && !years.includes(year)) years.push(year)
-  const join = (nextYear: string, nextMonth: string) =>
-    onChange(nextYear || nextMonth ? `${nextYear}-${nextMonth}` : '')
+  const join = (nextYear: string, nextMonth: string, nextDay = day) =>
+    onChange(joinDate(nextYear, nextMonth, nextDay))
   return (
     <fieldset className="half month-field">
       <legend>{label}</legend>
+      <select
+        aria-label={`${field.label} day`}
+        value={day}
+        onChange={(event) => join(year, month, event.target.value)}
+      >
+        <option value="">Day</option>
+        {Array.from({ length: days }, (_, index) => (
+          <option key={index} value={String(index + 1).padStart(2, '0')}>
+            {index + 1}
+          </option>
+        ))}
+      </select>
       <select
         aria-label={`${field.label} month`}
         value={month}
@@ -144,6 +158,7 @@ function MonthField({ field, value, onChange }: Props) {
           <option key={item}>{item}</option>
         ))}
       </select>
+      {field.hint && <small>{field.hint}</small>}
     </fieldset>
   )
 }

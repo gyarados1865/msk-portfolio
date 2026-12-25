@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
+import { joinDate } from '../../src/lib/dates'
 import { lines, type Field } from '../../src/lib/editor'
 import { color, shared } from './theme'
 import { Button, Select, TextButton } from './ui'
@@ -135,27 +136,24 @@ function DateParts({ field, value, onChange }: Props) {
   const days = new Date(Number(year) || 2000, Number(month) || 1, 0).getDate()
   function change(next: { year?: string; month?: string; day?: string }) {
     const parts = { year, month, day, ...next }
-    const all = full
-      ? [parts.year, parts.month, parts.day]
-      : [parts.year, parts.month]
-    onChange(all.some(Boolean) ? all.join('-') : '')
+    onChange(joinDate(parts.year, parts.month, parts.day))
   }
   return (
     <View style={styles.dates}>
-      {full && (
-        <View style={styles.day}>
-          <Select
-            label={`${field.label} day`}
-            value={day}
-            placeholder="Day"
-            options={Array.from({ length: days }, (_, index) => ({
+      <View style={styles.day}>
+        <Select
+          label={`${field.label} day`}
+          value={day}
+          placeholder="Day"
+          options={[
+            ...Array.from({ length: days }, (_, index) => ({
               value: two(index + 1),
               label: String(index + 1),
-            }))}
-            onChange={(next) => change({ day: next })}
-          />
-        </View>
-      )}
+            })),
+          ]}
+          onChange={(next) => change({ day: next })}
+        />
+      </View>
       <View style={styles.month}>
         <Select
           label={`${field.label} month`}
@@ -163,7 +161,7 @@ function DateParts({ field, value, onChange }: Props) {
           placeholder="Month"
           options={months.map((name, index) => ({
             value: two(index + 1),
-            label: full ? name.slice(0, 3) : name,
+            label: name.slice(0, 3),
           }))}
           onChange={(next) => change({ month: next })}
         />

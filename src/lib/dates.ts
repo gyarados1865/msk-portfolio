@@ -36,6 +36,12 @@ export function toIsoDate(value: string): string {
     : ''
 }
 
+/** Like toIsoDate, but returns YYYY-MM if the value has no day. */
+export function toPeriodDate(value: string): string {
+  const iso = toIsoDate(value)
+  return iso === value.trim() ? iso : iso.slice(0, 7)
+}
+
 export function formatMonth(value: string): string {
   const [year, month] = toIsoDate(value).split('-')
   return month ? `${months[Number(month) - 1]} ${year}` : value
@@ -46,8 +52,31 @@ export function formatDay(value: string): string {
   return day ? `${Number(day)} ${formatMonth(value)}` : value
 }
 
+/** Shows the day only if one was chosen. */
+export function formatDate(value: string): string {
+  return toPeriodDate(value).length > 7 ? formatDay(value) : formatMonth(value)
+}
+
+/** Compares only the parts that both dates have. */
+export function isBefore(first: string, second: string): boolean {
+  const length = Math.min(first.length, second.length)
+  return first.slice(0, length) < second.slice(0, length)
+}
+
 export function formatPeriod(start: string, end?: string): string {
-  const from = formatMonth(start)
-  const to = end ? formatMonth(end) : 'Present'
+  const from = formatDate(start)
+  const to = end ? formatDate(end) : 'Present'
   return from === to ? from : `${from} — ${to}`
+}
+
+/**
+ * Joins the parts of a date that is still being chosen. The day may be empty.
+ * A day that the new month does not have becomes its last day.
+ */
+export function joinDate(year: string, month: string, day: string): string {
+  if (!year && !month && !day) return ''
+  if (!day) return `${year}-${month}`
+  const last = new Date(Number(year) || 2000, Number(month) || 1, 0).getDate()
+  const kept = String(Math.min(Number(day), last)).padStart(2, '0')
+  return `${year}-${month}-${kept}`
 }
