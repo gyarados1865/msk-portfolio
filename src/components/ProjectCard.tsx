@@ -5,6 +5,11 @@ import { StatusBadge } from './StatusBadge'
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="project-card">
+      {project.screenshots[0] && (
+        <div className="card-image">
+          <img src={project.screenshots[0]} alt="" loading="lazy" />
+        </div>
+      )}
       <div className="card-topline">
         <span>{project.category}</span>
         <StatusBadge>{project.status}</StatusBadge>

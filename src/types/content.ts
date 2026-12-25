@@ -47,6 +47,8 @@ export type Project = Verification & {
   stack: string[]
   contribution: string
   screenshots: string[]
+  startDate?: string
+  endDate?: string
   githubUrl?: string
   liveUrl?: string
 }
@@ -62,6 +64,8 @@ export type Experience = Verification & {
   responsibilities: string[]
   achievements: string[]
   technologies: string[]
+  logo?: string
+  photos?: string[]
 }
 
 export type Certification = Verification & {

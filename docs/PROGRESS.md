@@ -83,3 +83,12 @@ Not done or not verified:
 - Personal content: still unconfirmed and hidden. See [`OWNER_INPUTS.md`](OWNER_INPUTS.md).
 - Project, certification and experience pages have not been checked in production with real records.
 - Testing on a physical phone.
+
+## 2026-12-25 — Animations, dates and pictures
+
+- Hero entrance, page transitions, scroll reveals, hover effects, scroll progress bar and a portrait that follows the mouse slightly. All motion is off when the visitor's device asks for reduced motion.
+- Date pickers for projects, experience and certifications. End dates cannot precede start dates. Earlier month text such as "July 2026" still works. Newest entries are listed first.
+- Picture upload for projects, experience (logo and pictures) and certifications. Pictures are resized to at most 1800 px and lose hidden camera data before upload.
+- Checked locally with temporary sample records: editor, uploads, dates and all populated page layouts at 360 px and 1280 px.
+- The owner published the first record, DecodeLabs, through the editor.
+- Still open: GitHub connection and Publish button, contact form delivery, remaining owner content, and a physical phone check.

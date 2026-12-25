@@ -11,15 +11,10 @@ import {
   toPayload,
   type Field,
 } from '../lib/editor'
+import { imageTypes, prepareImage } from '../lib/images'
 import { parseRow, type Kind, type Row } from '../lib/rows'
 
 const bucket = 'content-media'
-const extensions: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/avif': 'avif',
-}
 
 export function ContentEditor({
   client,
@@ -49,22 +44,24 @@ export function ContentEditor({
     return !(await client.storage.from(bucket).remove(paths)).error
   }
 
-  async function upload(field: Field, input: HTMLInputElement) {
-    const files = [...(input.files ?? [])]
+  async function upload(field: Field, chosen: File[]) {
+    const files = field.type === 'image' ? chosen.slice(0, 1) : chosen
     if (!files.length) return
     setBusy(true)
     setMessage('Uploading…')
     let problem = ''
     for (const file of files) {
-      const extension = extensions[file.type]
-      if (!extension || file.size > 5 * 1024 * 1024) {
-        problem = `${file.name}: use a PNG, JPEG, WebP or AVIF image up to 5 MB.`
+      let image: Blob
+      try {
+        image = await prepareImage(file)
+      } catch (error) {
+        problem = `${file.name}: ${(error as Error).message}`
         break
       }
-      const path = `${kind}/${crypto.randomUUID()}.${extension}`
+      const path = `${kind}/${crypto.randomUUID()}.${imageTypes[image.type]}`
       const storage = client.storage.from(bucket)
-      const { error } = await storage.upload(path, file, {
-        contentType: file.type,
+      const { error } = await storage.upload(path, image, {
+        contentType: image.type,
         cacheControl: '31536000',
       })
       if (error) {
@@ -81,9 +78,8 @@ export function ContentEditor({
             : url,
       }))
     }
-    input.value = ''
     setBusy(false)
-    setMessage(problem || 'Uploaded. Save the record to keep it.')
+    setMessage(problem || 'Picture added. Save the record to keep it.')
   }
 
   async function save(event: React.FormEvent) {
@@ -101,6 +97,13 @@ export function ContentEditor({
     }
     try {
       if (!record.slug) throw new Error('Add a name or a slug.')
+      const missing = fields[kind].filter(
+        (field) => field.required && !values[field.name]?.trim(),
+      )
+      if (verified && missing.length)
+        throw new Error(
+          'Fill in: ' + missing.map((field) => field.label).join(', ') + '.',
+        )
       if (verified) parseRow({ id: row?.id ?? '', ...record })
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Check the fields.')
@@ -168,8 +171,9 @@ export function ContentEditor({
           field={field}
           value={values[field.name] ?? ''}
           busy={busy}
+          min={field.after && values[field.after]}
           onChange={(value) => set(field.name, value)}
-          onUpload={(input) => upload(field, input)}
+          onUpload={(files) => upload(field, files)}
         />
       ))}
       <label>
@@ -213,14 +217,16 @@ function EditorField({
   field,
   value,
   busy,
+  min,
   onChange,
   onUpload,
 }: {
   field: Field
   value: string
   busy: boolean
+  min?: string
   onChange: (value: string) => void
-  onUpload: (input: HTMLInputElement) => void
+  onUpload: (files: File[]) => void
 }) {
   const label = field.label + (field.required ? ' *' : '')
   if (field.type === 'image' || field.type === 'images')
@@ -242,14 +248,36 @@ function EditorField({
             </button>
           </div>
         ))}
-        <input
-          type="file"
-          aria-label={`Upload ${field.label.toLowerCase()}`}
-          accept={Object.keys(extensions).join(',')}
-          multiple={field.type === 'images'}
-          disabled={busy}
-          onChange={(event) => onUpload(event.target)}
-        />
+        <label
+          className="drop-zone"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault()
+            if (!busy) onUpload([...event.dataTransfer.files])
+          }}
+        >
+          <strong>
+            {field.type === 'image' && value
+              ? 'Replace picture'
+              : field.type === 'images'
+                ? 'Add pictures'
+                : 'Add a picture'}
+          </strong>
+          <small>Choose from your device or drop here</small>
+          <input
+            className="sr-only"
+            type="file"
+            aria-label={`Upload ${field.label.toLowerCase()}`}
+            accept={Object.keys(imageTypes).join(',')}
+            multiple={field.type === 'images'}
+            disabled={busy}
+            onChange={(event) => {
+              onUpload([...(event.target.files ?? [])])
+              event.target.value = ''
+            }}
+          />
+        </label>
+        {field.hint && <small>{field.hint}</small>}
       </fieldset>
     )
   const shared = {
@@ -275,6 +303,11 @@ function EditorField({
       ) : (
         <input
           type={field.type}
+          min={min || undefined}
+          onClick={(event) => {
+            // The whole field opens the calendar, not only its small icon.
+            if (field.type === 'date') event.currentTarget.showPicker?.()
+          }}
           placeholder={field.type === 'url' ? 'https://' : undefined}
           {...shared}
         />
