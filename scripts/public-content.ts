@@ -46,6 +46,11 @@ export function fromRows(rows: Row[]): Snapshot {
     else if (parsed.kind === 'experience') snapshot.experience.push(parsed.item)
     else snapshot.certifications.push(parsed.item)
   }
+  const latest = (a = '', b = '') => b.localeCompare(a)
+  snapshot.experience.sort((a, b) => latest(a.startDate, b.startDate))
+  snapshot.certifications.sort((a, b) =>
+    latest(a.completionDate, b.completionDate),
+  )
   return snapshot
 }
 

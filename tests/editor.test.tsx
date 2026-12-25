@@ -7,9 +7,24 @@ import { cleanup } from '@testing-library/react'
 import { ContentEditor } from '../src/components/ContentEditor'
 import { ImagePreview } from '../src/components/ImagePreview'
 import { filterCertifications } from '../src/lib/content'
+import { formatDay, formatPeriod, toIsoDate } from '../src/lib/dates'
 import { mediaPaths, slugify, toForm, toPayload } from '../src/lib/editor'
+import { parseRow } from '../src/lib/rows'
 import { ProjectDetail } from '../src/pages/ProjectDetailPage'
 import type { Certification, Project } from '../src/types/content'
+
+// jsdom cannot decode pictures. The real step is checked in a browser.
+vi.stubGlobal('createImageBitmap', async () => ({
+  width: 3600,
+  height: 1800,
+  close: () => undefined,
+}))
+const draw = vi.fn()
+HTMLCanvasElement.prototype.getContext = (() => ({
+  drawImage: draw,
+})) as unknown as typeof HTMLCanvasElement.prototype.getContext
+HTMLCanvasElement.prototype.toBlob = (done) =>
+  done(new Blob(['x'], { type: 'image/webp' }))
 
 afterEach(cleanup)
 const root = 'https://test.supabase.co/storage/v1/object/public/content-media/'
@@ -75,7 +90,9 @@ it('will not confirm a record with missing required facts', async () => {
   await userEvent.type(screen.getByLabelText('Name *'), 'Fixture')
   await userEvent.click(screen.getByRole('checkbox'))
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-  expect(screen.getByRole('status')).toHaveTextContent(/missing summary/i)
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Fill in: Category, Status, Summary.',
+  )
   expect(saved).not.toHaveBeenCalled()
 })
 
@@ -133,6 +150,8 @@ it('uploads images, rejects other files and cleans up on cancel', async () => {
     target: { files: [new File(['x'], 'x.png', { type: 'image/png' })] },
   })
   expect(await screen.findByAltText('Screenshots 1')).toBeInTheDocument()
+  expect(uploaded.mock.calls[0][0]).toMatch(/^project\/.+\.webp$/)
+  expect(draw.mock.calls[0].slice(3)).toEqual([1800, 900])
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   await waitFor(() => expect(onCancel).toHaveBeenCalled())
   expect(removed).toHaveBeenCalledWith([uploaded.mock.calls[0][0]])
@@ -216,4 +235,57 @@ it('opens an image preview', async () => {
   render(<ImagePreview src={root + 'a.png'} alt="Fixture" />)
   await userEvent.click(screen.getByRole('button', { name: 'Enlarge Fixture' }))
   expect(open).toHaveBeenCalled()
+})
+
+it('reads picker dates and earlier month text', () => {
+  expect(toIsoDate('2026-07-14')).toBe('2026-07-14')
+  expect(toIsoDate('July 2026')).toBe('2026-07-01')
+  expect(toIsoDate('Aug 2026')).toBe('2026-08-01')
+  expect(toIsoDate('2026-02-31')).toBe('')
+  expect(toIsoDate('soon')).toBe('')
+  expect(formatDay('2026-03-01')).toBe('1 Mar 2026')
+  expect(formatPeriod('July 2026', '2026-08-20')).toBe('Jul 2026 — Aug 2026')
+  expect(formatPeriod('2026-07-01')).toBe('Jul 2026 — Present')
+})
+
+const entry = {
+  id: 'one',
+  slug: 'one',
+  kind: 'experience',
+  is_published: true,
+  payload: {
+    verified: true,
+    organization: 'Fixture',
+    role: 'Tester',
+    startDate: '2026-07-01',
+  },
+}
+it('rejects unusable dates and accepts pictures for experience', () => {
+  const parse = (extra: object) =>
+    parseRow({ ...entry, payload: { ...entry.payload, ...extra } })
+  expect(() => parse({ endDate: '2026-06-01' })).toThrow(/before the start/)
+  expect(() => parse({ startDate: 'someday' })).toThrow(/invalid date/i)
+  expect(parse({ photos: [root + 'a.webp'] }).item).toMatchObject({
+    photos: [root + 'a.webp'],
+    endDate: '',
+  })
+})
+
+it('offers date pickers and picture upload for experience', async () => {
+  const { client } = fakeClient()
+  render(
+    <ContentEditor
+      client={client}
+      row={entry}
+      onSaved={vi.fn()}
+      onCancel={vi.fn()}
+    />,
+  )
+  const start = screen.getByLabelText(/^Start date/)
+  const end = screen.getByLabelText(/^End date/)
+  expect(start).toHaveAttribute('type', 'date')
+  expect(start).toHaveValue('2026-07-01')
+  expect(end).toHaveAttribute('min', '2026-07-01')
+  expect(screen.getByLabelText('Upload pictures')).toBeInTheDocument()
+  expect(screen.getByLabelText('Upload logo')).toBeInTheDocument()
 })

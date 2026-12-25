@@ -1,3 +1,4 @@
+import { toIsoDate } from './dates'
 import { issuers, projectCategories, projectStatuses, type Kind } from './rows'
 
 export type Field = {
@@ -8,6 +9,8 @@ export type Field = {
   options?: readonly string[]
   required?: boolean
   hint?: string
+  /** This date cannot be before the named field. */
+  after?: string
 }
 
 export const kinds: { value: Kind; label: string; title: string }[] = [
@@ -17,6 +20,24 @@ export const kinds: { value: Kind; label: string; title: string }[] = [
 ]
 
 const perLine = 'One per line.'
+function dates(required: boolean): Field[] {
+  return [
+    {
+      name: 'startDate',
+      label: 'Start date',
+      type: 'date',
+      required,
+      hint: 'Visitors see the month and year.',
+    },
+    {
+      name: 'endDate',
+      label: 'End date',
+      type: 'date',
+      after: 'startDate',
+      hint: 'Leave empty if this is ongoing.',
+    },
+  ]
+}
 export const fields: Record<Kind, Field[]> = {
   project: [
     { name: 'name', label: 'Name', type: 'text', required: true },
@@ -41,7 +62,13 @@ export const fields: Record<Kind, Field[]> = {
     { name: 'features', label: 'Features', type: 'lines', hint: perLine },
     { name: 'stack', label: 'Technologies', type: 'lines', hint: perLine },
     { name: 'contribution', label: 'Your contribution', type: 'area' },
-    { name: 'screenshots', label: 'Screenshots', type: 'images' },
+    ...dates(false),
+    {
+      name: 'screenshots',
+      label: 'Screenshots',
+      type: 'images',
+      hint: 'The first picture is also shown on the project card.',
+    },
     { name: 'githubUrl', label: 'GitHub link', type: 'url' },
     { name: 'liveUrl', label: 'Live link', type: 'url' },
   ],
@@ -60,7 +87,13 @@ export const fields: Record<Kind, Field[]> = {
       type: 'date',
       required: true,
     },
-    { name: 'expiry', label: 'Expiry date', type: 'date' },
+    {
+      name: 'expiry',
+      label: 'Expiry date',
+      type: 'date',
+      after: 'completionDate',
+      hint: 'Leave empty if it does not expire.',
+    },
     { name: 'certificateImage', label: 'Certificate image', type: 'image' },
     { name: 'badge', label: 'Badge', type: 'image' },
     { name: 'credentialId', label: 'Credential ID', type: 'text' },
@@ -78,19 +111,9 @@ export const fields: Record<Kind, Field[]> = {
     { name: 'role', label: 'Role', type: 'text', required: true },
     { name: 'type', label: 'Type', type: 'text' },
     { name: 'location', label: 'Location', type: 'text' },
-    {
-      name: 'startDate',
-      label: 'Start',
-      type: 'text',
-      required: true,
-      hint: 'Shown as typed, for example a month and year.',
-    },
-    {
-      name: 'endDate',
-      label: 'End',
-      type: 'text',
-      hint: 'Leave empty if this is current.',
-    },
+    ...dates(true),
+    { name: 'logo', label: 'Logo', type: 'image' },
+    { name: 'photos', label: 'Pictures', type: 'images' },
     {
       name: 'responsibilities',
       label: 'Responsibilities',
@@ -116,12 +139,14 @@ export type FormValues = Record<string, string>
 
 export function toForm(kind: Kind, payload: Record<string, unknown>) {
   const values: FormValues = {}
-  for (const { name } of fields[kind]) {
+  for (const { name, type } of fields[kind]) {
     const value = payload[name]
     values[name] = Array.isArray(value)
       ? value.join('\n')
       : typeof value === 'string'
-        ? value
+        ? type === 'date'
+          ? toIsoDate(value)
+          : value
         : ''
   }
   return values

@@ -1,3 +1,4 @@
+import { toIsoDate } from './dates'
 import type { Certification, Experience, Project } from '../types/content'
 
 export const projectCategories = [
@@ -55,10 +56,24 @@ export function parseRow(row: Row): ParsedRow {
     if (!value) throw new Error('Invalid ' + field + ' for ' + row.slug)
     return value
   }
+  const date = (field: string, required = false) => {
+    const value = text(field, required)
+    const iso = toIsoDate(value)
+    if (value && !iso) throw new Error('Invalid date for ' + row.slug)
+    return iso
+  }
+  const period = (first: string, last: string, required = false) => {
+    const start = date(first, required)
+    const end = date(last)
+    if (start && end && end < start)
+      throw new Error('The end date is before the start date for ' + row.slug)
+    return [start, end]
+  }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug))
     throw new Error('Use lowercase letters, numbers and hyphens in the slug')
   const base = { id: row.id, verified: true }
-  if (row.kind === 'project')
+  if (row.kind === 'project') {
+    const [startDate, endDate] = period('startDate', 'endDate')
     return {
       kind: 'project',
       item: {
@@ -74,12 +89,16 @@ export function parseRow(row: Row): ParsedRow {
         features: list('features'),
         stack: list('stack'),
         contribution: text('contribution'),
+        startDate,
+        endDate,
         screenshots: list('screenshots').map(link),
         githubUrl: link(text('githubUrl')),
         liveUrl: link(text('liveUrl')),
       },
     }
-  if (row.kind === 'experience')
+  }
+  if (row.kind === 'experience') {
+    const [startDate, endDate] = period('startDate', 'endDate', true)
     return {
       kind: 'experience',
       item: {
@@ -88,22 +107,26 @@ export function parseRow(row: Row): ParsedRow {
         role: text('role', true),
         type: text('type'),
         location: text('location'),
-        startDate: text('startDate', true),
-        endDate: text('endDate'),
+        startDate,
+        endDate,
+        logo: link(text('logo')),
+        photos: list('photos').map(link),
         responsibilities: list('responsibilities'),
         achievements: list('achievements'),
         technologies: list('technologies'),
       },
     }
-  if (row.kind === 'certification')
+  }
+  if (row.kind === 'certification') {
+    const [completionDate, expiry] = period('completionDate', 'expiry', true)
     return {
       kind: 'certification',
       item: {
         ...base,
         title: text('title', true),
         issuer: choice('issuer', issuers),
-        completionDate: text('completionDate', true),
-        expiry: text('expiry'),
+        completionDate,
+        expiry,
         certificateImage: link(text('certificateImage')),
         badge: link(text('badge')),
         credentialId: text('credentialId'),
@@ -112,5 +135,6 @@ export function parseRow(row: Row): ParsedRow {
         skills: list('skills'),
       },
     }
+  }
   throw new Error('Unknown content type for ' + row.slug)
 }

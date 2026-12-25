@@ -4,6 +4,7 @@ import { ImagePreview } from '../components/ImagePreview'
 import { RouteMeta } from '../components/RouteMeta'
 import { StatusBadge } from '../components/StatusBadge'
 import { projects } from '../data/public'
+import { formatPeriod } from '../lib/dates'
 import type { Project } from '../types/content'
 
 export function ProjectDetailPage() {
@@ -40,7 +41,11 @@ export function ProjectDetail({ project }: { project: Project }) {
         title={`${project.name} — Muhammad Sibtain Khan`}
         description={project.summary}
       />
-      <p className="eyebrow">{project.category}</p>
+      <p className="eyebrow">
+        {project.category}
+        {project.startDate &&
+          ` · ${formatPeriod(project.startDate, project.endDate)}`}
+      </p>
       <div className="detail-heading">
         <div>
           <h1>{project.name}</h1>

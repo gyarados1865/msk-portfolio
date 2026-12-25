@@ -1,3 +1,4 @@
+import { formatDay } from '../lib/dates'
 import type { Certification } from '../types/content'
 import { CopyButton } from './CopyButton'
 import { ImagePreview } from './ImagePreview'
@@ -14,8 +15,8 @@ export function CertificationCard({ cert }: { cert: Certification }) {
       <div className="cert-body">
         <h3>{cert.title}</h3>
         <p>
-          {cert.completionDate}
-          {cert.expiry ? ` · Expires ${cert.expiry}` : ''}
+          {formatDay(cert.completionDate)}
+          {cert.expiry ? ` · Expires ${formatDay(cert.expiry)}` : ''}
         </p>
         {cert.credentialId && <p>Credential ID: {cert.credentialId}</p>}
         {cert.verificationCode && (

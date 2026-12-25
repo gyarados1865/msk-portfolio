@@ -11,6 +11,7 @@ import {
   published,
   skills,
 } from '../data/public'
+import { followPointer, resetPointer } from '../lib/motion'
 import { ExperienceEntry } from './ExperiencePage'
 
 export function HomePage() {
@@ -26,7 +27,11 @@ export function HomePage() {
         title="Muhammad Sibtain Khan — Portfolio"
         description="Software development portfolio."
       />
-      <section className="hero page-container">
+      <section
+        className="hero page-container"
+        onPointerMove={followPointer}
+        onPointerLeave={resetPointer}
+      >
         <div className="hero-copy">
           <p className="eyebrow">Portfolio</p>
           <h1>

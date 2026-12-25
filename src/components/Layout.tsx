@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePageMotion } from '../lib/motion'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const links = [
@@ -17,8 +18,10 @@ export function Layout() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
+  const main = usePageMotion(pathname)
   return (
     <div className="site-shell">
+      <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#content">
         Skip to content
       </a>
@@ -63,7 +66,7 @@ export function Layout() {
           ))}
         </nav>
       </header>
-      <main id="content" tabIndex={-1}>
+      <main id="content" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
       <footer className="site-footer">

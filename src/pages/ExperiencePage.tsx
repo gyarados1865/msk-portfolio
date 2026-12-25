@@ -1,7 +1,9 @@
 import { EmptyState } from '../components/EmptyState'
+import { ImagePreview } from '../components/ImagePreview'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { experience, published } from '../data/public'
+import { formatPeriod } from '../lib/dates'
 import type { Experience } from '../types/content'
 
 export function ExperiencePage() {
@@ -55,9 +57,15 @@ export function ExperienceEntry({
   const place = [item.location, item.type].filter(Boolean).join(' · ')
   return (
     <article>
-      <p className="eyebrow">
-        {item.startDate} — {item.endDate || 'Present'}
-      </p>
+      {item.logo && (
+        <img
+          className="entry-logo"
+          src={item.logo}
+          alt={`${item.organization} logo`}
+          loading="lazy"
+        />
+      )}
+      <p className="eyebrow">{formatPeriod(item.startDate, item.endDate)}</p>
       <h2>
         {item.role} · {item.organization}
       </h2>
@@ -70,6 +78,17 @@ export function ExperienceEntry({
             <div className="tag-list">
               {item.technologies.map((name) => (
                 <span key={name}>{name}</span>
+              ))}
+            </div>
+          )}
+          {item.photos && item.photos.length > 0 && (
+            <div className="screenshot-grid">
+              {item.photos.map((src, index) => (
+                <ImagePreview
+                  key={src}
+                  src={src}
+                  alt={`${item.organization} picture ${index + 1}`}
+                />
               ))}
             </div>
           )}
