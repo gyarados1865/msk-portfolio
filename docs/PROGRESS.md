@@ -128,6 +128,7 @@ Not done or not verified:
 ## 2026-12-25 — Light mode, card views and contact photo
 
 - Added a light and dark switch to the website and the phone app, and a list and grid switch to Projects and Certifications.
+- The About page shows the text and details beside a smaller photo, so they fit on one screen. The photo leans towards the mouse and answers a hover or touch.
 - The owner's photo is on the Contact page. The large "Credentials." heading is gone from the home page.
 - Verified: all public pages meet 4.5:1 text contrast in both modes and do not overflow at 360 px. The app's list, form and dialogs were viewed in light mode with sample data.
 - Not verified: the app's light mode on a physical phone.

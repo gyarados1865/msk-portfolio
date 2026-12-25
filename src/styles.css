@@ -1094,9 +1094,6 @@ main:focus {
   position: relative;
   z-index: 1;
 }
-.about-grid .portrait-frame {
-  margin-bottom: 2.5rem;
-}
 .confirm-dialog {
   width: min(440px, calc(100vw - 2rem));
   margin: auto;
@@ -1421,15 +1418,42 @@ main:focus {
   .portrait-frame img {
     animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
     translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 10px);
-    transition: translate 0.4s ease-out;
+    transition:
+      translate 0.4s ease-out,
+      transform 0.4s ease-out;
+  }
+  /* The photo leans towards the mouse, and answers a hover or a touch. */
+  .portrait-frame {
+    perspective: 900px;
+  }
+  .portrait-frame img {
+    transform: rotateY(calc(var(--x, 0) * 9deg))
+      rotateX(calc(var(--y, 0) * -7deg)) scale(var(--grow, 1));
+  }
+  .portrait-frame:hover,
+  .portrait-frame:active {
+    --grow: 1.03;
+  }
+  .portrait-frame:hover::before,
+  .portrait-frame:active::before {
+    border-radius: 58% 42% 24% 30%;
+    transform: rotate(4deg) scale(1.05);
+  }
+  .portrait-frame:hover .portrait-glow,
+  .portrait-frame:active .portrait-glow {
+    transform: scale(1.1);
   }
   .portrait-frame::before {
     animation: blob 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
     translate: calc(var(--x, 0) * -22px) calc(var(--y, 0) * -16px);
-    transition: translate 0.5s ease-out;
+    transition:
+      translate 0.5s ease-out,
+      transform 0.6s ease-out,
+      border-radius 0.6s ease-out;
   }
   .portrait-glow {
     animation: ring 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.6s ease-out;
   }
   .section-heading > * {
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1621,4 +1645,57 @@ main:focus {
   .contact-page .portrait-frame img {
     max-height: 240px;
   }
+}
+
+.about-page {
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: 4rem;
+}
+.about-page .about-grid {
+  grid-template-columns: 1.25fr 0.75fr;
+  align-items: center;
+}
+.about-page .section-heading {
+  margin-bottom: 1.2rem;
+}
+.about-page .section-heading h1 {
+  font-size: clamp(2.8rem, 5vw, 4.6rem);
+}
+.about-page .bio {
+  margin: 0;
+}
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 1.5rem;
+  margin-top: 1.8rem;
+}
+.about-facts div {
+  align-content: start;
+}
+.about-page .portrait-frame {
+  min-height: 0;
+}
+.about-page .portrait-frame img {
+  max-height: 440px;
+}
+@media (max-width: 800px) {
+  .about-page .about-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .about-page .portrait-frame {
+    order: 0;
+    width: 260px;
+    margin: 0 auto;
+  }
+  .about-page .portrait-frame img {
+    max-height: 290px;
+  }
+}
+
+.about-page .eyebrow {
+  color: var(--accent-text);
+  font-size: 0.7rem;
+  line-height: normal;
 }

@@ -6,7 +6,12 @@ import { ContactPage } from '../src/pages/ContactPage'
 import { parseRow } from '../src/lib/rows'
 
 const { data } = vi.hoisted(() => ({ data: { contact: null as unknown } }))
-vi.mock('../src/data/public', () => data)
+vi.mock('../src/data/public', () => ({
+  profile: {},
+  get contact() {
+    return data.contact
+  },
+}))
 afterEach(cleanup)
 
 function show(payload: object) {
