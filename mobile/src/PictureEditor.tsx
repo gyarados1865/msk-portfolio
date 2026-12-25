@@ -1,9 +1,9 @@
 import { useRef } from 'react'
-import { Modal, StyleSheet, View } from 'react-native'
+import { Modal, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { WebView } from 'react-native-webview'
-import { openCommands, page, type PageMessage } from './picture-page'
-import { color } from './theme'
+import { openCommands, pageFor, type PageMessage } from './picture-page'
+import { themed, useTheme } from './theme'
 
 export type PictureEdit = {
   /** The picture as a data address. */
@@ -15,6 +15,8 @@ export type PictureEdit = {
 }
 
 export function PictureEditor({ image, title, finish, fail }: PictureEdit) {
+  const { mode, color } = useTheme()
+  const styles = sheet[mode]
   const web = useRef<WebView<object>>(null)
   const insets = useSafeAreaInsets()
   const stop = () => fail(new Error('This picture could not be edited.'))
@@ -36,7 +38,7 @@ export function PictureEditor({ image, title, finish, fail }: PictureEdit) {
       >
         <WebView<object>
           ref={web}
-          source={{ html: page }}
+          source={{ html: pageFor(color) }}
           originWhitelist={['*']}
           style={styles.page}
           overScrollMode="never"
@@ -51,6 +53,6 @@ export function PictureEditor({ image, title, finish, fail }: PictureEdit) {
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   page: { flex: 1, backgroundColor: color.background },
-})
+}))

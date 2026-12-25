@@ -1,16 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { Modal } from 'react-native'
 import type { PictureEdit } from './PictureEditor'
-import { openCommands, page, type PageMessage } from './picture-page'
+import { useTheme } from './theme'
+import { openCommands, pageFor, type PageMessage } from './picture-page'
 
 const bridge =
   '<script>window.ReactNativeWebView={postMessage:(text)=>parent.postMessage(text,"*")};addEventListener("message",(event)=>event.source===parent&&(0,eval)(event.data))</script>'
 // Browsers have no web view, so a sandboxed frame shows the same page.
-const framed = page
-  .replace("script-src 'unsafe-inline'", "$& 'unsafe-eval'")
-  .replace('<title>', () => bridge + '<title>')
+const framed = (page: string) =>
+  page
+    .replace("script-src 'unsafe-inline'", "$& 'unsafe-eval'")
+    .replace('<title>', () => bridge + '<title>')
 
 export function PictureEditor({ image, title, finish, fail }: PictureEdit) {
+  const { color } = useTheme()
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
     function receive(event: MessageEvent) {
@@ -33,7 +36,7 @@ export function PictureEditor({ image, title, finish, fail }: PictureEdit) {
         ref={frame}
         title={title}
         sandbox="allow-scripts"
-        srcDoc={framed}
+        srcDoc={framed(pageFor(color))}
         style={{ flex: 1, border: 0 }}
       />
     </Modal>

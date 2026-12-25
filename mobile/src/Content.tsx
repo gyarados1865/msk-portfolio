@@ -1,16 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useState } from 'react'
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { kinds, mediaPaths, rowState, rowTitle } from '../../src/lib/editor'
 import type { Kind, Row } from '../../src/lib/rows'
 import { removeMedia } from './media'
-import { color, shared } from './theme'
+import { themed, useTheme } from './theme'
 import { Button, Confirm, TextButton } from './ui'
 
 export function Content({
@@ -36,6 +30,8 @@ export function Content({
   onEdit: (kind: Kind, row: Row | null) => void
   onSignOut: () => void
 }) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const [deleting, setDeleting] = useState<Row | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
@@ -84,7 +80,7 @@ export function Content({
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={color.accent}
+            tintColor={color.accentText}
             onRefresh={async () => {
               setRefreshing(true)
               await onReload()
@@ -115,7 +111,7 @@ export function Content({
                   <Text
                     style={[
                       shared.note,
-                      row.is_published && { color: color.accent },
+                      row.is_published && { color: color.accentText },
                     ]}
                   >
                     {rowState(row)}
@@ -176,7 +172,7 @@ export function Content({
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   grow: { flex: 1 },
   list: { padding: 20, gap: 26 },
   title: {
@@ -204,4 +200,4 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   status: { color: color.text, fontSize: 15, lineHeight: 21 },
-})
+}))

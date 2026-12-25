@@ -124,3 +124,10 @@ Not done or not verified:
 - Role and project dates have an optional day. Without it, the site shows only month and year.
 - Verified: website tests, lint, types and build. Every editor control was checked by reading the pixels of the result. Saving was run in a browser with sample data.
 - Not verified: the picture editor inside the installed app on a physical phone, and on an iPhone.
+
+## 2026-12-25 — Light mode, card views and contact photo
+
+- Added a light and dark switch to the website and the phone app, and a list and grid switch to Projects and Certifications.
+- The owner's photo is on the Contact page. The large "Credentials." heading is gone from the home page.
+- Verified: all public pages meet 4.5:1 text contrast in both modes and do not overflow at 360 px. The app's list, form and dialogs were viewed in light mode with sample data.
+- Not verified: the app's light mode on a physical phone.

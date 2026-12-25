@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Portrait } from '../components/Portrait'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { contact } from '../data/public'
@@ -197,6 +198,7 @@ export function ContactPage() {
               <p className="muted">Contact details will be available soon.</p>
             )
           )}
+          <Portrait />
         </div>
         {(accessKey || contact) && (
           <form className="contact-form" onSubmit={handleSubmit} noValidate>

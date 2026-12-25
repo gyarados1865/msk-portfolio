@@ -3,7 +3,6 @@ import {
   Image,
   Linking,
   Pressable,
-  StyleSheet,
   Switch,
   Text,
   TextInput,
@@ -11,7 +10,7 @@ import {
 } from 'react-native'
 import { joinDate } from '../../src/lib/dates'
 import { lines, type Field } from '../../src/lib/editor'
-import { color, shared } from './theme'
+import { themed, useTheme } from './theme'
 import { Button, Select, TextButton } from './ui'
 
 type Props = {
@@ -29,6 +28,8 @@ const months =
 const two = (value: number) => String(value).padStart(2, '0')
 
 export function FieldInput(props: Props) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const { field, value, onChange } = props
   if (field.type === 'check')
     return (
@@ -38,8 +39,8 @@ export function FieldInput(props: Props) {
           accessibilityLabel={field.label}
           value={value === 'yes'}
           onValueChange={(on) => onChange(on ? 'yes' : '')}
-          trackColor={{ true: '#6f8a3a', false: '#3a4140' }}
-          thumbColor={value === 'yes' ? color.accent : '#cfd4d0'}
+          trackColor={{ true: color.switchOn, false: color.switchOff }}
+          thumbColor={value === 'yes' ? color.accent : '#eef1ea'}
         />
       </View>
     )
@@ -67,6 +68,8 @@ export function FieldInput(props: Props) {
 }
 
 function Control(props: Props) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const { field, value, onChange } = props
   switch (field.type) {
     case 'image':
@@ -126,6 +129,8 @@ function Control(props: Props) {
 }
 
 function DateParts({ field, value, onChange }: Props) {
+  const { mode } = useTheme()
+  const styles = sheet[mode]
   const [year = '', month = '', day = ''] = value.split('-')
   const full = field.type === 'date'
   const thisYear = new Date().getFullYear()
@@ -180,6 +185,8 @@ function DateParts({ field, value, onChange }: Props) {
 }
 
 function Tags({ field, value, suggestions = [], onChange }: Props) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const [text, setText] = useState('')
   const items = lines(value)
   const has = (name: string) =>
@@ -260,6 +267,8 @@ function Tags({ field, value, suggestions = [], onChange }: Props) {
 }
 
 function Media({ field, value, busy, onChange, onAddMedia }: Props) {
+  const { mode } = useTheme()
+  const styles = sheet[mode]
   const file = field.type === 'file'
   const urls = lines(value)
   const add = file ? 'PDF' : field.type === 'images' ? 'pictures' : 'picture'
@@ -305,7 +314,7 @@ function Media({ field, value, busy, onChange, onAddMedia }: Props) {
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   grow: { flex: 1 },
   gap: { gap: 10 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
@@ -324,11 +333,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderWidth: 1,
     borderRadius: 8,
-    borderColor: '#586b37',
+    borderColor: color.accentLine,
   },
   offered: { borderStyle: 'dashed' },
   tagText: { color: color.text, fontSize: 15 },
-  remove: { color: color.accent, fontSize: 18 },
+  remove: { color: color.accentText, fontSize: 18 },
   entry: { flexDirection: 'row', gap: 8 },
   media: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   picture: {
@@ -337,4 +346,4 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: color.card,
   },
-})
+}))

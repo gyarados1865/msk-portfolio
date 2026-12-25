@@ -4,12 +4,14 @@ import { EmptyState } from '../components/EmptyState'
 import { FilterSelect } from '../components/FilterSelect'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
+import { ViewSwitch } from '../components/ViewSwitch'
 import { certifications, published } from '../data/public'
 import {
   certificationYear,
   filterCertifications,
   groupCertifications,
 } from '../lib/content'
+import { useView } from '../lib/view'
 import { issuers } from '../lib/rows'
 
 const all = published(certifications)
@@ -23,6 +25,7 @@ export function CertificationsPage() {
   const [issuer, setIssuer] = useState('')
   const [topic, setTopic] = useState('')
   const [year, setYear] = useState('')
+  const [view, setView] = useView('certifications', 'list')
   const grouped = groupCertifications(
     filterCertifications(all, { query, issuer, topic, year }),
   )
@@ -68,6 +71,7 @@ export function CertificationsPage() {
             value={year}
             onChange={setYear}
           />
+          <ViewSwitch view={view} onChange={setView} />
         </div>
       )}
       {Object.keys(grouped).length ? (
@@ -75,9 +79,11 @@ export function CertificationsPage() {
           {Object.entries(grouped).map(([name, group]) => (
             <section key={name}>
               <h2>{name}</h2>
-              {group.map((cert) => (
-                <CertificationCard cert={cert} key={cert.id} />
-              ))}
+              <div className={view === 'grid' ? 'card-grid' : 'cert-rows'}>
+                {group.map((cert) => (
+                  <CertificationCard cert={cert} key={cert.id} />
+                ))}
+              </div>
             </section>
           ))}
         </div>

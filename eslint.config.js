@@ -8,6 +8,7 @@ export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'coverage', 'mobile/metro.config.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  { files: ['public/*.js'], languageOptions: { globals: globals.browser } },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
@@ -22,5 +23,10 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  // The phone app does not use Vite's fast refresh.
+  {
+    files: ['mobile/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 )

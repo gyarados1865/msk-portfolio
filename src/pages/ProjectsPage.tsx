@@ -4,8 +4,10 @@ import { FilterSelect } from '../components/FilterSelect'
 import { ProjectCard } from '../components/ProjectCard'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
+import { ViewSwitch } from '../components/ViewSwitch'
 import { projects, published } from '../data/public'
 import { filterProjects } from '../lib/content'
+import { useView } from '../lib/view'
 import { projectCategories, projectStatuses } from '../lib/rows'
 
 const all = published(projects)
@@ -15,6 +17,7 @@ export function ProjectsPage() {
   const [category, setCategory] = useState('')
   const [technology, setTechnology] = useState('')
   const [status, setStatus] = useState('')
+  const [view, setView] = useView('projects', 'grid')
   const filtered = filterProjects(all, { category, technology, status })
   return (
     <div className="page-container page-top">
@@ -46,10 +49,11 @@ export function ProjectsPage() {
             value={status}
             onChange={setStatus}
           />
+          <ViewSwitch view={view} onChange={setView} />
         </div>
       )}
       {filtered.length ? (
-        <div className="card-grid">
+        <div className={view === 'grid' ? 'card-grid' : 'card-rows'}>
           {filtered.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

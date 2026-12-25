@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Switch,
   Text,
   TextInput,
@@ -35,7 +34,7 @@ import {
   upload,
 } from './media'
 import { PictureEditor, type PictureEdit } from './PictureEditor'
-import { color, shared } from './theme'
+import { themed, useTheme } from './theme'
 import { Button, Confirm, TextButton } from './ui'
 
 export function Editor({
@@ -53,6 +52,8 @@ export function Editor({
   onSaved: (rows: Row[], message: string) => void
   onCancel: () => void
 }) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const details = kinds.find((item) => item.value === kind)!
   const [values, setValues] = useState(() => toForm(kind, row?.payload ?? {}))
   const [slug, setSlug] = useState(row?.slug ?? (details.single ? kind : ''))
@@ -276,8 +277,8 @@ export function Editor({
               setChanged(true)
               setVerified(on)
             }}
-            trackColor={{ true: '#6f8a3a', false: '#3a4140' }}
-            thumbColor={verified ? color.accent : '#cfd4d0'}
+            trackColor={{ true: color.switchOn, false: color.switchOff }}
+            thumbColor={verified ? color.accent : '#eef1ea'}
           />
         </View>
         {message !== '' && (
@@ -304,16 +305,16 @@ export function Editor({
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   grow: { flex: 1 },
   form: { padding: 20, paddingBottom: 40, gap: 20 },
   group: { gap: 18 },
   bar: {
     borderTopWidth: 1,
-    borderTopColor: '#3a4140',
+    borderTopColor: color.strongLine,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
   confirm: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 10 },
-})
+}))

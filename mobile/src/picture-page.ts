@@ -1,4 +1,5 @@
 import { script } from './picture-editor-script'
+import type { Colors } from './theme'
 
 export type PageMessage =
   | { type: 'ready' }
@@ -7,11 +8,13 @@ export type PageMessage =
   | { type: 'error' }
 
 /** The editor page. It has no network access, only the picture it is given. */
-export const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+export const pageFor = (
+  color: Colors,
+) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
 <title>Edit picture</title>
-<style>:root{--pe-bg:#0b0d10}html{background:#0b0d10}body{margin:0;padding:16px}.pe-stage{height:38vh!important}</style></head>
+<style>:root{--bg:${color.background};--card:${color.background};--text:${color.text};--muted:${color.muted};--line:${color.line};--line-strong:${color.strongLine};--accent:${color.accent};--on-accent:${color.onAccent};--accent-text:${color.accentText}}html{background:var(--bg)}body{margin:0;padding:16px}.pe-stage{height:38vh!important}</style></head>
 <body><div id="root"></div><script>${script}</script><script>
 const send = (message) => ReactNativeWebView.postMessage(JSON.stringify(message))
 const parts = []

@@ -23,3 +23,4 @@
 - Each build writes `build.json`, so the web admin and the app can tell when a publish is live.
 - The web admin and the phone app share one picture editor written without a framework. The app shows it in a web view with no network access, from a generated script that a test keeps current.
 - Skills from unconfirmed drafts are not added to Skills, because that page is public. Skills the site does not recognise go under Tools.
+- Colours are named values in `src/styles.css` and `mobile/src/theme.tsx`. Lime is used for fills in both modes, but light mode uses a dark green for text so it stays readable. `public/theme.js` is a separate file because the security policy blocks inline scripts.
