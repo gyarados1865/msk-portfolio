@@ -1,13 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { StatusBar } from 'expo-status-bar'
 import { useCallback, useEffect, useState } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { builtAt, requestPublish, waitForBuild } from '../src/lib/publish'
 import type { Kind, Row } from '../src/lib/rows'
@@ -16,13 +10,23 @@ import { Content } from './src/Content'
 import { Editor } from './src/Editor'
 import { Preview } from './src/Preview'
 import { SignIn } from './src/SignIn'
-import { color, shared } from './src/theme'
+import { themed, ThemeProvider, useTheme } from './src/theme'
 import { Button } from './src/ui'
 
 export default function App() {
   return (
+    <ThemeProvider>
+      <Shell />
+    </ThemeProvider>
+  )
+}
+
+function Shell() {
+  const { mode } = useTheme()
+  const styles = sheet[mode]
+  return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <SafeAreaView style={styles.screen}>
         {supabase ? (
           <Session client={supabase} />
@@ -48,6 +52,8 @@ function Session({ client }: { client: SupabaseClient }) {
 }
 
 function Manager({ client }: { client: SupabaseClient }) {
+  const { mode, toggle, color, shared } = useTheme()
+  const styles = sheet[mode]
   const [access, setAccess] = useState<'checking' | 'owner' | 'denied'>(
     'checking',
   )
@@ -139,14 +145,17 @@ function Manager({ client }: { client: SupabaseClient }) {
         {...editing}
         rows={rows}
         onCancel={() => setEditing(undefined)}
-        onSaved={(saved) => {
-          setRows((current) =>
-            current.some((item) => item.id === saved.id)
-              ? current.map((item) => (item.id === saved.id ? saved : item))
-              : [...current, saved],
-          )
+        onSaved={(saved, message) => {
+          setRows((current) => [
+            ...current.map(
+              (item) => saved.find(({ id }) => id === item.id) ?? item,
+            ),
+            ...saved.filter(
+              ({ id }) => !current.some((item) => item.id === id),
+            ),
+          ])
           setEditing(undefined)
-          setStatus('Saved. Publish to update the website.')
+          setStatus(message)
         }}
       />
     )
@@ -154,7 +163,7 @@ function Manager({ client }: { client: SupabaseClient }) {
     <View style={styles.grow}>
       <View style={styles.header}>
         <Text style={styles.logo} accessibilityLabel="MSK">
-          MSK<Text style={{ color: color.accent }}>.</Text>
+          MSK<Text style={{ color: color.accentText }}>.</Text>
         </Text>
         <View style={styles.tabs} accessibilityRole="tablist">
           {(['content', 'preview'] as const).map((name) => (
@@ -172,6 +181,14 @@ function Manager({ client }: { client: SupabaseClient }) {
               </Text>
             </Pressable>
           ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Use ${mode === 'dark' ? 'light' : 'dark'} mode`}
+            style={styles.tab}
+            onPress={toggle}
+          >
+            <Text style={styles.tabText}>◐</Text>
+          </Pressable>
         </View>
       </View>
       {tab === 'content' ? (
@@ -198,13 +215,20 @@ function Manager({ client }: { client: SupabaseClient }) {
 }
 
 function Loading() {
+  const { mode, color } = useTheme()
+  const styles = sheet[mode]
   return (
     <View style={styles.notice}>
-      <ActivityIndicator color={color.accent} accessibilityLabel="Loading" />
+      <ActivityIndicator
+        color={color.accentText}
+        accessibilityLabel="Loading"
+      />
     </View>
   )
 }
 function Notice({ text }: { text: string }) {
+  const { mode, shared } = useTheme()
+  const styles = sheet[mode]
   return (
     <View style={styles.notice}>
       <Text style={shared.body}>{text}</Text>
@@ -212,7 +236,7 @@ function Notice({ text }: { text: string }) {
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   screen: { flex: 1, backgroundColor: color.background },
   grow: { flex: 1 },
   notice: { flex: 1, justifyContent: 'center', padding: 20, gap: 16 },
@@ -235,5 +259,5 @@ const styles = StyleSheet.create({
   },
   current: { backgroundColor: color.accent },
   tabText: { color: color.text, fontSize: 16, fontWeight: '600' },
-  currentText: { color: color.background },
-})
+  currentText: { color: color.onAccent },
+}))

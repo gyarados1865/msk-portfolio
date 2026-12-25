@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Portrait } from '../components/Portrait'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { contact } from '../data/public'
 import { gmailDraft, type Message } from '../lib/contact'
 import { validateContact } from '../lib/content'
+import { followPointer, resetPointer } from '../lib/motion'
 
 const initialValues = {
   name: '',
@@ -150,7 +152,11 @@ export function ContactPage() {
         description="Contact Muhammad Sibtain Khan."
       />
       <div className="contact-grid">
-        <div className="contact-aside">
+        <div
+          className="contact-aside"
+          onPointerMove={followPointer}
+          onPointerLeave={resetPointer}
+        >
           <SectionHeading
             eyebrow="Contact"
             title="Let’s talk about the work."
@@ -197,6 +203,7 @@ export function ContactPage() {
               <p className="muted">Contact details will be available soon.</p>
             )
           )}
+          <Portrait />
         </div>
         {(accessKey || contact) && (
           <form className="contact-form" onSubmit={handleSubmit} noValidate>

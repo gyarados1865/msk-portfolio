@@ -1,14 +1,7 @@
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { color, shared } from './theme'
+import { themed, useTheme } from './theme'
 
 export function Button({
   title,
@@ -23,6 +16,8 @@ export function Button({
   disabled?: boolean
   label?: string
 }) {
+  const { mode } = useTheme()
+  const styles = sheet[mode]
   return (
     <Pressable
       accessibilityRole="button"
@@ -57,6 +52,8 @@ export function TextButton({
   danger?: boolean
   disabled?: boolean
 }) {
+  const { mode, color } = useTheme()
+  const styles = sheet[mode]
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,6 +85,8 @@ export function Confirm({
   onConfirm: () => void
   onCancel: () => void
 }) {
+  const { mode, shared } = useTheme()
+  const styles = sheet[mode]
   return (
     <Modal transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
@@ -118,6 +117,8 @@ export function Select({
   options: { value: string; label: string }[]
   onChange: (value: string) => void
 }) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const [open, setOpen] = useState(false)
   const current = options.find((option) => option.value === value)
   function choose(next: string) {
@@ -165,7 +166,7 @@ export function Select({
                   <Text
                     style={[
                       shared.body,
-                      option.value === value && { color: color.accent },
+                      option.value === value && { color: color.accentText },
                     ]}
                   >
                     {option.label}
@@ -180,23 +181,23 @@ export function Select({
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   button: {
     minHeight: 48,
     paddingHorizontal: 18,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#3a4140',
+    borderColor: color.strongLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primary: { backgroundColor: color.accent, borderColor: color.accent },
-  danger: { backgroundColor: color.danger, borderColor: color.danger },
+  danger: { backgroundColor: color.dangerFill, borderColor: color.dangerFill },
   dim: { opacity: 0.55 },
   buttonText: { color: color.text, fontSize: 16, fontWeight: '600' },
-  dark: { color: color.background },
+  dark: { color: color.onAccent },
   textButton: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
-  textButtonText: { color: color.accent, fontSize: 15, fontWeight: '500' },
+  textButtonText: { color: color.accentText, fontSize: 15, fontWeight: '500' },
   backdrop: {
     flex: 1,
     justifyContent: 'center',
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
   },
   dialog: {
     backgroundColor: color.card,
-    borderColor: '#3a4140',
+    borderColor: color.strongLine,
     borderWidth: 1,
     borderRadius: 12,
     padding: 22,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.card,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    borderColor: '#3a4140',
+    borderColor: color.strongLine,
     borderWidth: 1,
   },
   sheetTitle: { padding: 18 },
@@ -231,4 +232,4 @@ const styles = StyleSheet.create({
     borderTopColor: color.line,
     borderTopWidth: 1,
   },
-})
+}))

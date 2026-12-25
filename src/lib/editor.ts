@@ -1,4 +1,4 @@
-import { toIsoDate } from './dates'
+import { toIsoDate, toPeriodDate } from './dates'
 import {
   employmentTypes,
   issuers,
@@ -70,6 +70,7 @@ export const kinds: {
 ]
 
 const perLine = 'One per line.'
+const skillsHint = 'New skills are also added to your Skills page.'
 function period(current: string, required: boolean): Field[] {
   return [
     { name: 'current', label: current, type: 'check' },
@@ -77,6 +78,7 @@ function period(current: string, required: boolean): Field[] {
       name: 'startDate',
       label: 'Start date',
       type: 'month',
+      hint: 'The day is optional.',
       required,
       half: true,
     },
@@ -84,6 +86,7 @@ function period(current: string, required: boolean): Field[] {
       name: 'endDate',
       label: 'End date',
       type: 'month',
+      hint: 'The day is optional.',
       half: true,
       unless: 'current',
     },
@@ -278,6 +281,7 @@ export const groups: Record<Kind, Group[]> = {
           name: 'technologies',
           label: 'Skills used',
           type: 'tags',
+          hint: skillsHint,
           suggest: 'skills',
         },
       ],
@@ -352,6 +356,7 @@ export const groups: Record<Kind, Group[]> = {
           name: 'stack',
           label: 'Skills used',
           type: 'tags',
+          hint: skillsHint,
           suggest: 'skills',
         },
       ],
@@ -482,7 +487,7 @@ export function toForm(kind: Kind, payload: Record<string, unknown>) {
         (value ?? (payload.startDate && !payload.endDate)) ? 'yes' : ''
     else if (Array.isArray(value)) values[name] = value.join('\n')
     else if (typeof value !== 'string') values[name] = ''
-    else if (type === 'month') values[name] = toIsoDate(value).slice(0, 7)
+    else if (type === 'month') values[name] = toPeriodDate(value)
     else values[name] = type === 'date' ? toIsoDate(value) : value
   }
   return values

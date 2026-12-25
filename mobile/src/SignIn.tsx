@@ -10,10 +10,11 @@ import {
   View,
 } from 'react-native'
 import { site } from './client'
-import { color, shared } from './theme'
+import { useTheme } from './theme'
 import { Button, TextButton } from './ui'
 
 export function SignIn({ client }: { client: SupabaseClient }) {
+  const { color, shared } = useTheme()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

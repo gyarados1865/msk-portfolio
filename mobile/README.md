@@ -24,6 +24,8 @@ An iPhone app outside Expo Go needs a paid Apple Developer account.
 
 ## Notes
 
+- After the code changes, an installed app needs a new build to show them. Raise `versionCode` in `app.json` first, then install the new APK over the old one.
+- After changing `src/lib/picture-editor.ts`, run `npm run build:picture-editor` in the main folder.
 - Set or reset the password on the website's `/admin` page.
 - The sign-in is kept in the phone's encrypted storage. Sign out in the app before giving the phone to someone else.
 - `npm run typecheck` checks the code. The shared rules are in `../src/lib`.

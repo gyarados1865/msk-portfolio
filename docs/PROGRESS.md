@@ -116,3 +116,19 @@ Not done or not verified:
 - `mobile/` holds an Expo (SDK 58) admin app: sign in, add, edit, hide, delete, upload, publish and preview the live site.
 - Verified: website tests, lint, types and build. The app type-checks, bundles for Android and iPhone, and its main flows were run in a browser with sample data.
 - Not verified: the app on a physical phone, including its photo and PDF pickers, encrypted sign-in storage and website preview.
+
+## 2026-12-25 — Picture editor, automatic skills and optional day
+
+- Pictures open in an editor before upload: crop, zoom, rotate, resize and three filters. It works the same in `/admin` and the phone app.
+- Saving a confirmed role or project adds its new skills to Skills.
+- Role and project dates have an optional day. Without it, the site shows only month and year.
+- Verified: website tests, lint, types and build. Every editor control was checked by reading the pixels of the result. Saving was run in a browser with sample data.
+- Not verified: the picture editor inside the installed app on a physical phone, and on an iPhone.
+
+## 2026-12-25 — Light mode, card views and contact photo
+
+- Added a light and dark switch to the website and the phone app, and a list and grid switch to Projects and Certifications.
+- The About page shows the text and details beside a smaller photo, so they fit on one screen. The photo leans towards the mouse and answers a hover or touch.
+- The owner's photo is on the Contact page. The large "Credentials." heading is gone from the home page.
+- Verified: all public pages meet 4.5:1 text contrast in both modes and do not overflow at 360 px. The app's list, form and dialogs were viewed in light mode with sample data.
+- Not verified: the app's light mode on a physical phone.

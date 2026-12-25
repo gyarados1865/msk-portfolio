@@ -106,8 +106,7 @@ export function HomePage() {
       )}
       {recentCertifications.length > 0 && (
         <section className="page-container section-block">
-          <p className="eyebrow">Recent certifications</p>
-          <h2 className="display-small">Credentials.</h2>
+          <h2 className="eyebrow">Recent certifications</h2>
           {recentCertifications.map((cert) => (
             <CertificationCard cert={cert} key={cert.id} />
           ))}

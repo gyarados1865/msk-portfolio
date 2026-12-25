@@ -4,13 +4,12 @@ import {
   Linking,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native'
 import { WebView } from 'react-native-webview'
 import { site } from './client'
-import { color, shared } from './theme'
+import { themed, useTheme } from './theme'
 import { Button, TextButton } from './ui'
 
 const pages = [
@@ -25,6 +24,8 @@ const pages = [
 
 /** Shows the live website inside the app. A new version remounts it. */
 export function Preview({ version }: { version: number }) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const web = useRef<WebView<object>>(null)
   const [path, setPath] = useState('/')
   const [failed, setFailed] = useState(false)
@@ -68,7 +69,10 @@ export function Preview({ version }: { version: number }) {
           style={styles.web}
           startInLoadingState
           renderLoading={() => (
-            <ActivityIndicator color={color.accent} style={styles.loading} />
+            <ActivityIndicator
+              color={color.accentText}
+              style={styles.loading}
+            />
           )}
           onError={() => setFailed(true)}
           // Email, WhatsApp and other sites open in their own apps.
@@ -95,7 +99,7 @@ export function Preview({ version }: { version: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   grow: { flex: 1 },
   pages: { gap: 8, paddingHorizontal: 20, paddingVertical: 10 },
   page: {
@@ -106,7 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: color.line,
   },
-  current: { borderColor: color.accent },
+  current: { borderColor: color.accentText },
   pageText: { color: color.text, fontSize: 15 },
   web: { flex: 1, backgroundColor: color.background },
   loading: { position: 'absolute', top: '45%', alignSelf: 'center' },
@@ -118,4 +122,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: color.line,
   },
-})
+}))

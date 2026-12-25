@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Switch,
   Text,
   TextInput,
@@ -24,9 +23,18 @@ import {
   type Field,
 } from '../../src/lib/editor'
 import type { Kind, Row } from '../../src/lib/rows'
+import { syncSkills } from '../../src/lib/skills'
 import { FieldInput } from './Fields'
-import { pick, removeMedia, upload } from './media'
-import { color, shared } from './theme'
+import {
+  editedPhoto,
+  openPhoto,
+  pickPdf,
+  pickPhotos,
+  removeMedia,
+  upload,
+} from './media'
+import { PictureEditor, type PictureEdit } from './PictureEditor'
+import { themed, useTheme } from './theme'
 import { Button, Confirm, TextButton } from './ui'
 
 export function Editor({
@@ -41,9 +49,11 @@ export function Editor({
   kind: Kind
   row: Row | null
   rows: Row[]
-  onSaved: (row: Row) => void
+  onSaved: (rows: Row[], message: string) => void
   onCancel: () => void
 }) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
   const details = kinds.find((item) => item.value === kind)!
   const [values, setValues] = useState(() => toForm(kind, row?.payload ?? {}))
   const [slug, setSlug] = useState(row?.slug ?? (details.single ? kind : ''))
@@ -54,6 +64,7 @@ export function Editor({
   const [changed, setChanged] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [picture, setPicture] = useState<PictureEdit>()
   const suggestions = suggestionsFrom(rows)
 
   function set(name: string, value: string) {
@@ -83,13 +94,41 @@ export function Editor({
     return () => listener.remove()
   }, [])
 
+  /** Lets the owner edit the picture. Returns nothing if it was skipped. */
+  async function editPhoto(image: string, title: string) {
+    try {
+      return await new Promise<string | undefined>((finish, fail) =>
+        setPicture({ image, title, finish, fail }),
+      )
+    } finally {
+      setPicture(undefined)
+    }
+  }
+
   async function addMedia(field: Field) {
     setBusy(true)
+    setMessage('')
+    let added = 0
     try {
-      const files = await pick(field)
-      for (const file of files) {
+      const pdf = field.type === 'file'
+      const chosen = pdf ? [await pickPdf()] : []
+      const photos = pdf ? [] : await pickPhotos(field.type === 'images')
+      for (const [index, item] of [...chosen, ...photos].entries()) {
+        let file = item && 'data' in item ? item : undefined
+        if (item && 'uri' in item) {
+          setMessage('Opening picture…')
+          const edited = await editPhoto(
+            await openPhoto(item),
+            photos.length > 1
+              ? `Edit picture ${index + 1} of ${photos.length}`
+              : 'Edit picture',
+          )
+          if (edited) file = await editedPhoto(edited)
+        }
+        if (!file) continue
         setMessage('Uploading…')
         const { path, url } = await upload(client, kind, file)
+        added++
         setUploads((current) => [...current, path])
         setChanged(true)
         setValues((current) => ({
@@ -100,7 +139,7 @@ export function Editor({
               : url,
         }))
       }
-      setMessage(files.length ? 'Added. Save to keep it.' : '')
+      setMessage(added ? 'Added. Save to keep it.' : '')
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : 'This could not be added.',
@@ -135,7 +174,23 @@ export function Editor({
       return
     }
     await removeMedia(client, unusedMedia(kind, row, record.payload, uploads))
-    onSaved(data as Row)
+    const columns = 'id,kind,slug,payload,is_published'
+    const skills = await syncSkills(data as Row, {
+      load: () =>
+        client
+          .from('content_items')
+          .select(columns)
+          .eq('kind', 'skills')
+          .limit(1)
+          .maybeSingle(),
+      save: (id, change) => {
+        const items = client.from('content_items')
+        return (id ? items.update(change).eq('id', id) : items.insert(change))
+          .select(columns)
+          .single()
+      },
+    })
+    onSaved(skills.row ? [data as Row, skills.row] : [data as Row], skills.note)
   }
 
   const render = (field: Field) =>
@@ -222,8 +277,8 @@ export function Editor({
               setChanged(true)
               setVerified(on)
             }}
-            trackColor={{ true: '#6f8a3a', false: '#3a4140' }}
-            thumbColor={verified ? color.accent : '#cfd4d0'}
+            trackColor={{ true: color.switchOn, false: color.switchOff }}
+            thumbColor={verified ? color.accent : '#eef1ea'}
           />
         </View>
         {message !== '' && (
@@ -236,6 +291,7 @@ export function Editor({
           <Button title="Cancel" disabled={busy} onPress={askToLeave} />
         </View>
       </View>
+      {picture && <PictureEditor key={picture.title} {...picture} />}
       {leaving && (
         <Confirm
           title="Discard your changes?"
@@ -249,16 +305,16 @@ export function Editor({
   )
 }
 
-const styles = StyleSheet.create({
+const sheet = themed((color) => ({
   grow: { flex: 1 },
   form: { padding: 20, paddingBottom: 40, gap: 20 },
   group: { gap: 18 },
   bar: {
     borderTopWidth: 1,
-    borderTopColor: '#3a4140',
+    borderTopColor: color.strongLine,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
   confirm: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 10 },
-})
+}))
