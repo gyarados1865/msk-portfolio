@@ -24,10 +24,9 @@ export function Layout() {
     countVisit(pathname)
   }, [pathname])
   const main = usePageMotion(pathname)
-  const glow = usePointerEffects()
+  usePointerEffects()
   return (
     <div className="site-shell">
-      <div className="page-glow" ref={glow} aria-hidden="true" />
       <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#content">
         Skip to content

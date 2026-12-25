@@ -19,7 +19,6 @@
   --danger: #ff9f9f;
   --danger-fill: #ff9c94;
   --shadow: rgb(0 0 0 / 0.35);
-  --glow: rgb(214 255 95 / 0.09);
   font-family:
     Inter,
     ui-sans-serif,
@@ -48,7 +47,6 @@
   --accent-line: #87a03f;
   --danger: #a8231b;
   --shadow: rgb(20 30 10 / 0.18);
-  --glow: rgb(150 200 20 / 0.16);
   color-scheme: light;
 }
 * {
@@ -1698,16 +1696,6 @@ main:focus {
 }
 
 /* Interactive motion */
-.page-glow {
-  position: fixed;
-  top: -300px;
-  left: -300px;
-  width: 600px;
-  height: 600px;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle, var(--glow), transparent 65%);
-}
 .word,
 .word > span {
   display: inline-block;
@@ -1751,14 +1739,6 @@ main:focus {
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .page-glow {
-    transition:
-      transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.5s ease;
-  }
-  .page-glow[data-on] {
-    opacity: 1;
-  }
   .word {
     /* Hides a word until it rises, without cutting off its tall letters. */
     clip-path: inset(-0.12em -0.2em -0.2em);
@@ -1771,13 +1751,6 @@ main:focus {
   .skill-card,
   .cert-card,
   .timeline .entry {
-    background-image: radial-gradient(
-      340px circle at var(--light-x, 50%) var(--light-y, 50%),
-      var(--glow),
-      transparent
-    );
-    background-repeat: no-repeat;
-    background-size: 0 0;
     transition:
       transform 0.25s ease-out,
       border-color 0.3s ease,
@@ -1787,7 +1760,6 @@ main:focus {
   .skill-card:hover,
   .cert-card:hover,
   .timeline .entry:hover {
-    background-size: 100% 100%;
     transform: perspective(900px) translateY(-6px) rotateX(var(--tilt-x, 0deg))
       rotateY(var(--tilt-y, 0deg));
   }

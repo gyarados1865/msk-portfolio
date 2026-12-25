@@ -101,12 +101,11 @@ export function resetPointer(event: React.PointerEvent<HTMLElement>) {
 const cards = '.project-card, .skill-card, .cert-card, .timeline .entry'
 
 /**
- * Follows the mouse across the whole page: cards tilt and light up under it,
- * buttons lean towards it, and a soft glow trails behind. One listener does
- * this for every page. Touch screens are unaffected.
+ * Follows the mouse across the whole page: cards tilt under it and buttons
+ * lean towards it. One listener does this for every page. Touch screens are
+ * unaffected.
  */
 export function usePointerEffects() {
-  const glow = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!motionAllowed()) return
     let frame = 0
@@ -120,11 +119,6 @@ export function usePointerEffects() {
       frame = 0
       if (!last) return
       const { clientX, clientY, target } = last
-      glow.current?.style.setProperty(
-        'transform',
-        `translate(${clientX}px, ${clientY}px)`,
-      )
-      glow.current?.setAttribute('data-on', '')
       const at = target instanceof Element ? target : null
       const card = at?.closest<HTMLElement>(cards)
       const button = at?.closest<HTMLElement>('.button')
@@ -138,8 +132,6 @@ export function usePointerEffects() {
         // Wide cards tilt less, or their edges would move too far.
         const most = Math.min(7, 2200 / box.width)
         const { style } = card
-        style.setProperty('--light-x', (x * 100).toFixed(1) + '%')
-        style.setProperty('--light-y', (y * 100).toFixed(1) + '%')
         style.setProperty('--tilt-x', ((0.5 - y) * most).toFixed(2) + 'deg')
         style.setProperty('--tilt-y', ((x - 0.5) * most).toFixed(2) + 'deg')
       }
@@ -165,7 +157,6 @@ export function usePointerEffects() {
       last = undefined
       active.forEach(clear)
       active = []
-      glow.current?.removeAttribute('data-on')
     }
     window.addEventListener('pointermove', move, { passive: true })
     document.documentElement.addEventListener('pointerleave', leave)
@@ -176,5 +167,4 @@ export function usePointerEffects() {
       document.documentElement.removeEventListener('pointerleave', leave)
     }
   }, [])
-  return glow
 }
