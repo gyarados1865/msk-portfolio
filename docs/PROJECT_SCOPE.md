@@ -86,27 +86,9 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 - Optimized, lazy-loaded images
 - Lighthouse on mobile: at least 90 for Performance, Accessibility, Best Practices and SEO
 
-## 7. Initial content (all to be verified)
+## 7. Initial content
 
-**Profile:** BS Computer Science, Air University Islamabad; 7th semester (confirm); Attock / Islamabad; focus on software development.
-
-**Skills:** HTML, CSS, JavaScript, React, Blazor, Flutter, Dart, Node.js, Express.js, REST APIs, JWT, Firebase Authentication and Realtime Database, PostgreSQL, Supabase, Neon, Prisma, Visual Studio 2022, Git, GitHub, Postman, Swagger, Vercel, Render.
-_Confirm whether to add:_ TypeScript, Python, SQL, PL/SQL, MongoDB.
-
-| Project                | Known details                                                                         | To confirm                     |
-| ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------ |
-| Matchify (Final Year)  | Multi-role sports ground booking and management platform; Prisma, Supabase/PostgreSQL | Personal role, features, links |
-| TrackSure AU           | Blazor Web App, .NET, Supabase; manual attendance, dashboard                          | Status, links                  |
-| Feasto / FiestO        | Restaurant management system                                                          | Spelling, stack, features      |
-| Bill Tracker           | Blazor desktop app, CRUD, database                                                    | Database, links                |
-| Flutter app            | Flutter, Firebase Auth and Realtime Database, REST APIs                               | Name, features                 |
-| Flixinhio              | Mobile-first streaming interface, HTML/CSS/JS, watchlist                              | Status, links                  |
-| Educore                | Student management: React, Node, Express, PostgreSQL, Prisma                          | How much is implemented        |
-| Student Management API | REST, JWT, bcrypt, Swagger, Render                                                    | Whether deployment is live     |
-
-_Possible additions:_ Lost and Found (React, Vite, Express, TypeScript, Prisma, Neon), Activity Observer, Advanced POS System, GitHub-inspired version control system, Wordly, WAT practice app, university network design (Cisco Packet Tracer).
-
-**Experience:** DecodeLabs Industrial Training Program, Batch 2026. Role, dates and work to be confirmed.
+The profile, skills, projects, experience and certificates are kept in the database and edited at `/admin`. Drafts stay there and are never listed in this public repository.
 
 **Portrait:** the owner has placed `profile-cutout.png` in the project root.
 
