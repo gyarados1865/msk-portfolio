@@ -1,3 +1,4 @@
 import '@testing-library/jest-dom/vitest'
 
-window.scrollTo = () => undefined
+// Current Chrome returns a promise here, so the tests must too.
+window.scrollTo = (() => Promise.resolve()) as typeof window.scrollTo
