@@ -1,7 +1,7 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AboutPage } from './pages/AboutPage'
-import { AdminPage } from './pages/AdminPage'
 import { CertificationsPage } from './pages/CertificationsPage'
 import { ContactPage } from './pages/ContactPage'
 import { ExperiencePage } from './pages/ExperiencePage'
@@ -10,6 +10,9 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { SkillsPage } from './pages/SkillsPage'
+
+// Keeps the Supabase client out of the public bundle.
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 
 export function App() {
   return (
@@ -23,7 +26,16 @@ export function App() {
         <Route path="/certifications" element={<CertificationsPage />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/admin" element={<AdminPage />} />
+        <Route
+          path="/admin"
+          element={
+            <Suspense
+              fallback={<p className="page-container page-top">Loading…</p>}
+            >
+              <AdminPage />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

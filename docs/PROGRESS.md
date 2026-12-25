@@ -39,6 +39,7 @@
 ## M5 — Implemented foundation, provider configuration pending
 
 - Added Supabase client, owner login shell, content visibility controls, migration, and protected Vercel publish endpoint.
+- Added the Storage RLS migration and a verified-only content export for Supabase backups.
 - Supabase project, owner UUID, storage policies, and deploy hook still need dashboard configuration.
 
 ## M6 — Checks complete locally; hosted audit pending
@@ -52,3 +53,33 @@
 - Deployment preparation on `fix/production-deployment` uses a verified build snapshot, pre-rendered HTML, generated canonical and social metadata, and an owner check before showing the editor. The contact form stays hidden until Web3Forms is configured.
 - Local checks found 14 passing tests, including mocked owner and non-owner publish requests. The local build produced eight route documents. A scan of the output found no draft location, education, training organization, or Matchify text.
 - Still pending are the signed-in Vercel deployment, a dedicated Supabase project, live access-policy tests, full create/edit/delete and upload workflows, inbox delivery, and mobile and desktop verification. The provider CLI cache and local links are ignored by Git.
+
+## 2026-12-25 — Production, database and editor
+
+This entry replaces the earlier M4 to M7 statuses.
+
+Done:
+
+- Live site: https://msk-portfolio-delta.vercel.app, deployed with the Vercel CLI from `feat/complete-portfolio`.
+- Separate free Supabase project `msk-portfolio` with four migrations applied and public sign-ups disabled. TrackSure was not changed.
+- The scope's known projects and training entry are loaded as private, unconfirmed drafts.
+- Admin add, edit, delete, hide and image upload, plus password setup by email.
+- Certification topic and year filters, credential details and image previews. Project features, links and screenshots.
+- Home page experience and certification summaries. Empty sections are hidden.
+- Portrait reduced from 1.8 MB to about 32 KB at the default size. Social preview image, security headers and real 404 responses.
+
+Verified:
+
+- 24 automated tests, lint, type checks and build pass.
+- 24 live permission checks pass (`npm run verify:security`): logged-out visitors and non-owner accounts cannot write, upload, list files or see drafts.
+- Mobile Lighthouse on production: home 98/100/100/100, about and contact 100/100/100/100 (performance, accessibility, best practices, SEO).
+- No horizontal overflow at 360 px on the eight main routes.
+
+Not done or not verified:
+
+- Owner account: waiting for the owner's choice of login email. The editor has component tests, but has not been used end to end in a browser with an owner session.
+- GitHub connection and deploy hook: Vercel's GitHub app must be installed by the owner. Until then the Publish button reports that it is not configured.
+- Contact form: hidden until a Web3Forms key is set. No real message has been sent.
+- Personal content: still unconfirmed and hidden. See [`OWNER_INPUTS.md`](OWNER_INPUTS.md).
+- Project, certification and experience pages have not been checked in production with real records.
+- Testing on a physical phone.

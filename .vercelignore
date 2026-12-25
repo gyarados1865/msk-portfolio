@@ -7,5 +7,7 @@ docs/
 supabase/.temp/
 supabase/.branches/
 supabase/migrations/
+supabase/drafts.sql
 coverage/
 dist/
+.claude/

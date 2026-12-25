@@ -2,6 +2,8 @@
 
 React + TypeScript + Vite portfolio for Muhammad Sibtain Khan.
 
+Live site: https://msk-portfolio-delta.vercel.app
+
 ## Local development
 
 ```powershell
@@ -24,7 +26,7 @@ npm run build
 
 ## Content rules
 
-All personal content is typed in `src/data/content.ts`. Every record starts with `verified: false`, and the public UI filters those records out. Add owner confirmations to `docs/OWNER_INPUTS.md` before marking records public.
+Profile and skills are typed in `src/data/content.ts`. Projects, certifications and experience are managed at `/admin` and loaded from Supabase when the site builds. Records stay hidden until they are confirmed and published. Items still needed are listed in `docs/OWNER_INPUTS.md`.
 
 ## Project documents
 

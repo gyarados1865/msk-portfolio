@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const links = [
   ['/', 'Home'],
@@ -13,9 +13,21 @@ const links = [
 
 export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
   return (
     <div className="site-shell">
-      <header className="site-header">
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      <header
+        className="site-header"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setMenuOpen(false)
+        }}
+      >
         <Link
           className="brand"
           to="/"
@@ -51,7 +63,7 @@ export function Layout() {
           ))}
         </nav>
       </header>
-      <main>
+      <main id="content" tabIndex={-1}>
         <Outlet />
       </main>
       <footer className="site-footer">

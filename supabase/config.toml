@@ -1,0 +1,13 @@
+# Hosted settings for the dedicated msk-portfolio project only.
+project_id = "msk-portfolio"
+
+[auth]
+site_url = "https://msk-portfolio-delta.vercel.app"
+additional_redirect_urls = ["https://msk-portfolio-delta.vercel.app/admin", "http://localhost:5173/admin"]
+# Blocks new accounts. The owner account is created by an administrator.
+enable_signup = false
+minimum_password_length = 12
+
+[auth.email]
+# Keeps email sign-in available; account creation is blocked above.
+enabled = true

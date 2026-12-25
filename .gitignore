@@ -5,8 +5,8 @@ supabase/.temp/
 supabase/.branches/
 dist/
 coverage/
-.env
-.env.*
-!.env.example
 *.local
 .DS_Store
+.vercel
+.env*
+!.env.example

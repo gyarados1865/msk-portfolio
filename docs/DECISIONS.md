@@ -8,3 +8,11 @@
 - Web3Forms is called directly from the contact form because its access key is intended to be public; the key is still read from an environment variable.
 - Supabase service-role credentials are not used in the browser. The publish action goes through `api/publish.ts`.
 - `example.com` remains a placeholder in metadata, sitemap, and robots until the production domain is known.
+
+## 2026-12-25
+
+- Owner access has one source of truth, `public.admin_owner`. `SUPABASE_OWNER_ID` was removed.
+- Storage files cannot be listed publicly. Images still load by address because the bucket is public.
+- The admin form and the build share the same validation, so a confirmed record cannot break a deployment.
+- Unknown addresses return a real 404 instead of the home page. Every public route is pre-rendered, so deep links still work without a catch-all rewrite.
+- Pages use resized WebP portraits. The original PNG is kept unaltered.

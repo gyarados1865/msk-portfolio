@@ -1,25 +1,31 @@
-import { useMemo, useState } from 'react'
-import { CopyButton } from '../components/CopyButton'
+import { useState } from 'react'
+import { CertificationCard } from '../components/CertificationCard'
 import { EmptyState } from '../components/EmptyState'
+import { FilterSelect } from '../components/FilterSelect'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { certifications, published } from '../data/public'
-import { groupCertifications, searchCertifications } from '../lib/content'
+import {
+  certificationYear,
+  filterCertifications,
+  groupCertifications,
+} from '../lib/content'
+import { issuers } from '../lib/rows'
+
+const all = published(certifications)
+const topics = [...new Set(all.flatMap((item) => item.skills))].sort()
+const years = [...new Set(all.map(certificationYear).filter(Boolean))]
+  .sort()
+  .reverse()
 
 export function CertificationsPage() {
   const [query, setQuery] = useState('')
   const [issuer, setIssuer] = useState('')
-  const items = useMemo(
-    () =>
-      searchCertifications(
-        published(certifications).filter(
-          (item) => !issuer || item.issuer === issuer,
-        ),
-        query,
-      ),
-    [issuer, query],
+  const [topic, setTopic] = useState('')
+  const [year, setYear] = useState('')
+  const grouped = groupCertifications(
+    filterCertifications(all, { query, issuer, topic, year }),
   )
-  const grouped = groupCertifications(items)
   return (
     <div className="page-container page-top">
       <RouteMeta
@@ -29,66 +35,59 @@ export function CertificationsPage() {
       <SectionHeading
         eyebrow="Credentials"
         title="Proof, with a proper source."
-        intro="Certificates appear only with the details needed to verify them."
       />
-      <div className="filter-bar">
-        <label>
-          Search by title
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search certificates"
-          />
-        </label>
-        <label>
-          Issuer
-          <select
+      {all.length > 0 && (
+        <div className="filter-bar" role="group" aria-label="Filters">
+          <label>
+            Search by title
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search certificates"
+            />
+          </label>
+          <FilterSelect
+            label="Issuer"
+            all="All issuers"
+            options={issuers}
             value={issuer}
-            onChange={(event) => setIssuer(event.target.value)}
-          >
-            <option value="">All issuers</option>
-            {['Microsoft', 'Anthropic', 'Google', 'Other'].map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+            onChange={setIssuer}
+          />
+          <FilterSelect
+            label="Topic"
+            all="All topics"
+            options={topics}
+            value={topic}
+            onChange={setTopic}
+          />
+          <FilterSelect
+            label="Year"
+            all="All years"
+            options={years}
+            value={year}
+            onChange={setYear}
+          />
+        </div>
+      )}
       {Object.keys(grouped).length ? (
         <div className="cert-groups">
           {Object.entries(grouped).map(([name, group]) => (
             <section key={name}>
               <h2>{name}</h2>
               {group.map((cert) => (
-                <article className="cert-card" key={cert.id}>
-                  <div>
-                    <h3>{cert.title}</h3>
-                    <p>
-                      {cert.completionDate}
-                      {cert.expiry ? ` · Expires ${cert.expiry}` : ''}
-                    </p>
-                  </div>
-                  {cert.verificationUrl && (
-                    <a
-                      className="text-button"
-                      href={cert.verificationUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Verify credential
-                    </a>
-                  )}
-                  {cert.verificationCode && (
-                    <CopyButton value={cert.verificationCode} />
-                  )}
-                </article>
+                <CertificationCard cert={cert} key={cert.id} />
               ))}
             </section>
           ))}
         </div>
+      ) : all.length ? (
+        <EmptyState title="No certificates match those filters">
+          Try another search or filter.
+        </EmptyState>
       ) : (
-        <EmptyState>
-          Certificate records, images, badge links, IDs, and verification URLs
-          still need owner input.
+        <EmptyState title="Certificates are coming soon">
+          They will be listed here once they are ready to share.
         </EmptyState>
       )}
     </div>

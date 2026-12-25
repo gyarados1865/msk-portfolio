@@ -14,6 +14,7 @@ export type Profile = Verification & {
   interests: string[]
   goals: string[]
   currentLearning: string[]
+  cvUrl?: string
 }
 
 export type SkillCategory =

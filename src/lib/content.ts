@@ -38,6 +38,22 @@ export function searchCertifications(
     : items
 }
 
+export function certificationYear(item: Certification): string {
+  return /\b\d{4}\b/.exec(item.completionDate)?.[0] ?? ''
+}
+
+export function filterCertifications(
+  items: Certification[],
+  filters: { query: string; issuer: string; topic: string; year: string },
+): Certification[] {
+  return searchCertifications(items, filters.query).filter(
+    (item) =>
+      (!filters.issuer || item.issuer === filters.issuer) &&
+      (!filters.topic || item.skills.includes(filters.topic)) &&
+      (!filters.year || certificationYear(item) === filters.year),
+  )
+}
+
 export function validateContact(values: {
   name: string
   email: string

@@ -1,9 +1,9 @@
 export function EmptyState({
-  title = 'Content is being verified',
+  title,
   children,
 }: {
-  title?: string
-  children?: React.ReactNode
+  title: string
+  children: React.ReactNode
 }) {
   return (
     <div className="empty-state" role="status">
@@ -12,10 +12,7 @@ export function EmptyState({
       </span>
       <div>
         <h2>{title}</h2>
-        <p>
-          {children ??
-            'This section will appear when the owner confirms the details.'}
-        </p>
+        <p>{children}</p>
       </div>
     </div>
   )

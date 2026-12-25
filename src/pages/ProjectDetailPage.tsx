@@ -1,28 +1,39 @@
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { ImagePreview } from '../components/ImagePreview'
 import { RouteMeta } from '../components/RouteMeta'
 import { StatusBadge } from '../components/StatusBadge'
 import { projects } from '../data/public'
+import type { Project } from '../types/content'
 
 export function ProjectDetailPage() {
   const { slug } = useParams()
   const project = projects.find((item) => item.slug === slug && item.verified)
-  if (!project)
-    return (
-      <div className="page-container page-top">
-        <RouteMeta
-          title="Project unavailable — Muhammad Sibtain Khan"
-          noindex
-          description="This project is not publicly available."
-        />
-        <EmptyState title="Project unavailable">
-          This project is not published or could not be found.
-        </EmptyState>
-        <Link className="arrow-link" to="/projects">
-          Back to projects ↗
-        </Link>
-      </div>
-    )
+  if (project) return <ProjectDetail project={project} />
+  return (
+    <div className="page-container page-top">
+      <RouteMeta
+        title="Project unavailable — Muhammad Sibtain Khan"
+        noindex
+        description="This project is not publicly available."
+      />
+      <EmptyState title="Project unavailable">
+        This project is not published or could not be found.
+      </EmptyState>
+      <Link className="arrow-link" to="/projects">
+        ← Back to projects
+      </Link>
+    </div>
+  )
+}
+
+export function ProjectDetail({ project }: { project: Project }) {
+  const sections = [
+    ['Overview', project.overview],
+    ['Problem', project.problem],
+    ['Solution', project.solution],
+    ['My contribution', project.contribution],
+  ].filter(([, text]) => text)
   return (
     <div className="page-container page-top project-detail">
       <RouteMeta
@@ -37,26 +48,76 @@ export function ProjectDetailPage() {
         </div>
         <StatusBadge>{project.status}</StatusBadge>
       </div>
+      {(project.liveUrl || project.githubUrl) && (
+        <div className="button-row">
+          {project.liveUrl && (
+            <a
+              className="button button-primary"
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open live site <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              className="button button-quiet"
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      )}
       <div className="detail-grid">
         <div>
-          <h2>Overview</h2>
-          <p>{project.overview}</p>
-          <h2>Problem</h2>
-          <p>{project.problem}</p>
-          <h2>Solution</h2>
-          <p>{project.solution}</p>
+          {sections.map(([title, text]) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </section>
+          ))}
         </div>
         <aside>
-          <h2>Stack</h2>
-          <div className="tag-list">
-            {project.stack.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-          </div>
-          <h2>Contribution</h2>
-          <p>{project.contribution}</p>
+          {project.stack.length > 0 && (
+            <>
+              <h2>Technologies</h2>
+              <div className="tag-list">
+                {project.stack.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
+            </>
+          )}
+          {project.features.length > 0 && (
+            <>
+              <h2>Features</h2>
+              <ul>
+                {project.features.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </aside>
       </div>
+      {project.screenshots.length > 0 && (
+        <section>
+          <h2>Screenshots</h2>
+          <div className="screenshot-grid">
+            {project.screenshots.map((src, index) => (
+              <ImagePreview
+                key={src}
+                src={src}
+                alt={`${project.name} screenshot ${index + 1}`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       <Link className="arrow-link" to="/projects">
         ← Back to projects
       </Link>

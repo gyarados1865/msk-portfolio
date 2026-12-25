@@ -2,19 +2,24 @@ import { expect, it, vi } from 'vitest'
 import handler from '../api/publish'
 
 it.each([
-  ['different-user', 403, 1],
-  ['owner', 200, 2],
+  ['non-owner', 200, false, 403, 1],
+  ['owner', 200, true, 200, 2],
+  ['expired session', 401, null, 401, 1],
+  ['unavailable database', 500, null, 502, 1],
 ] as const)(
   'only queues deploys for a verified owner session (%s)',
-  async (id, status, calls) => {
+  async (_name, databaseStatus, isOwner, status, calls) => {
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
     const request = vi
       .fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ id }) })
+      .mockResolvedValueOnce({
+        ok: databaseStatus === 200,
+        status: databaseStatus,
+        json: async () => isOwner,
+      })
       .mockResolvedValueOnce({ ok: true })
     vi.stubEnv('SUPABASE_URL', 'https://test.invalid')
     vi.stubEnv('SUPABASE_ANON_KEY', 'public-test-key')
-    vi.stubEnv('SUPABASE_OWNER_ID', 'owner')
     vi.stubEnv('VERCEL_DEPLOY_HOOK_URL', 'https://hook.invalid')
     vi.stubGlobal('fetch', request)
     try {
@@ -24,7 +29,9 @@ it.each([
       )
       expect(res.status).toHaveBeenCalledWith(status)
       expect(request).toHaveBeenCalledTimes(calls)
-      expect(request.mock.calls[0][0]).toBe('https://test.invalid/auth/v1/user')
+      expect(request.mock.calls[0][0]).toBe(
+        'https://test.invalid/rest/v1/rpc/is_owner',
+      )
     } finally {
       vi.unstubAllGlobals()
       vi.unstubAllEnvs()

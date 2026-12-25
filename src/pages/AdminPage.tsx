@@ -1,34 +1,48 @@
 import { useEffect, useState } from 'react'
+import { ContentEditor } from '../components/ContentEditor'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { supabase, supabaseConfigured } from '../lib/supabase'
+import { kinds, mediaPaths } from '../lib/editor'
+import type { Kind, Row } from '../lib/rows'
+import {
+  openedFromPasswordEmail,
+  supabase,
+  supabaseConfigured,
+} from '../lib/supabase'
 
-type ContentRow = {
-  id: string
-  kind: string
-  slug: string
-  payload: Record<string, unknown>
-  is_published: boolean
+function rowTitle(row: Row) {
+  const key = kinds.find((item) => item.value === row.kind)?.title ?? ''
+  const title = row.payload[key]
+  return typeof title === 'string' && title ? title : row.slug
 }
 
-export function AdminPage() {
+export default function AdminPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [settingPassword, setSettingPassword] = useState(
+    openedFromPasswordEmail,
+  )
   const [session, setSession] = useState(false)
   const [owner, setOwner] = useState(false)
-  const [rows, setRows] = useState<ContentRow[]>([])
+  const [rows, setRows] = useState<Row[]>([])
+  const [editing, setEditing] = useState<Row | 'new' | null>(null)
   const [status, setStatus] = useState('')
 
   useEffect(() => {
     if (!supabase) return
     const client = supabase
     let version = 0
+    let userId = ''
     const { data: listener } = client.auth.onAuthStateChange(
       (_event, nextSession) => {
+        // Token refreshes must not discard a form that is being edited.
+        if (nextSession && nextSession.user.id === userId) return
+        userId = nextSession?.user.id ?? ''
         const current = ++version
         setSession(Boolean(nextSession))
         setOwner(false)
         setRows([])
+        setEditing(null)
         if (!nextSession) return
         setStatus('Checking access…')
         // Wait until the auth callback releases the Supabase session lock.
@@ -44,12 +58,13 @@ export function AdminPage() {
             .from('content_items')
             .select('id,kind,slug,payload,is_published')
             .order('kind')
+            .order('slug')
           if (current !== version) return
           if (error) {
             setStatus('Could not load content.')
             return
           }
-          setRows(data as ContentRow[])
+          setRows(data as Row[])
           setOwner(true)
           setStatus('')
         }, 0)
@@ -72,12 +87,41 @@ export function AdminPage() {
     if (error) setStatus(error.message)
     else setPassword('')
   }
+  async function sendPasswordEmail() {
+    if (!supabase) return
+    if (!email) {
+      setStatus('Enter your email first.')
+      return
+    }
+    setStatus('Sending…')
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/admin',
+    })
+    setStatus(
+      error
+        ? error.message
+        : 'If this is the owner account, a password link is on its way.',
+    )
+  }
+  async function savePassword(event: React.FormEvent) {
+    event.preventDefault()
+    if (!supabase) return
+    setStatus('Saving…')
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) {
+      setStatus(error.message)
+      return
+    }
+    setPassword('')
+    setSettingPassword(false)
+    setStatus('Password saved.')
+  }
   async function signOut() {
     await supabase?.auth.signOut()
-    setRows([])
+    setSettingPassword(false)
     setStatus('Signed out.')
   }
-  async function toggle(row: ContentRow) {
+  async function toggle(row: Row) {
     if (!supabase) return
     const { error } = await supabase
       .from('content_items')
@@ -85,21 +129,52 @@ export function AdminPage() {
       .eq('id', row.id)
       .select('id')
       .single()
-    if (error) setStatus(error.message)
-    else
-      setRows((current) =>
-        current.map((item) =>
-          item.id === row.id
-            ? { ...item, is_published: !row.is_published }
-            : item,
-        ),
+    if (error) {
+      setStatus(error.message)
+      return
+    }
+    setRows((current) =>
+      current.map((item) =>
+        item.id === row.id
+          ? { ...item, is_published: !row.is_published }
+          : item,
+      ),
+    )
+    setStatus('Saved. Publish to update the website.')
+  }
+  async function remove(row: Row) {
+    if (!supabase) return
+    if (
+      !window.confirm(
+        `Delete "${rowTitle(row)}" and its images? This cannot be undone.`,
       )
+    )
+      return
+    const { error } = await supabase
+      .from('content_items')
+      .delete()
+      .eq('id', row.id)
+      .select('id')
+      .single()
+    if (error) {
+      setStatus(error.message)
+      return
+    }
+    setRows((current) => current.filter((item) => item.id !== row.id))
+    const paths = mediaPaths(row.kind as Kind, row.payload)
+    const media = paths.length
+      ? await supabase.storage.from('content-media').remove(paths)
+      : { error: null }
+    setStatus(
+      media.error
+        ? 'Deleted, but its images could not be removed from storage.'
+        : 'Deleted. Publish to update the website.',
+    )
   }
   async function publish() {
+    if (!supabase) return
     setStatus('Publishing…')
-    const { data } = (await supabase?.auth.getSession()) || {
-      data: { session: null },
-    }
+    const { data } = await supabase.auth.getSession()
     try {
       const response = await fetch('/api/publish', {
         method: 'POST',
@@ -110,8 +185,8 @@ export function AdminPage() {
       const result = await response.json()
       setStatus(
         response.ok && result.ok === true
-          ? 'Publish request accepted.'
-          : 'Publish request failed.',
+          ? 'Rebuild requested. Changes appear once it finishes.'
+          : `Publishing failed: ${result.error ?? response.status}.`,
       )
     } catch {
       setStatus('Publish service unavailable.')
@@ -125,25 +200,36 @@ export function AdminPage() {
         description="Owner administration."
         noindex
       />
-      <SectionHeading
-        eyebrow="Owner login"
-        title="Private publishing tools."
-        intro="This route is not linked from public navigation. Supabase must be configured before the editor can connect."
-      />
+      <SectionHeading eyebrow="Owner login" title="Manage content." />
       {!supabaseConfigured ? (
         <div className="admin-notice">
-          <h2>Supabase is not configured</h2>
-          <p>
-            Add the public Supabase URL and anon key to the deployment
-            environment. Never place a service-role key in the browser.
-          </p>
+          <h2>The editor is not connected</h2>
+          <p>Supabase settings are missing from this deployment.</p>
         </div>
+      ) : settingPassword && session ? (
+        <form className="admin-form" onSubmit={savePassword}>
+          <label>
+            New password
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+            <small>At least 12 characters.</small>
+          </label>
+          <button className="button button-primary">Save password</button>
+          <p role="status">{status}</p>
+        </form>
       ) : !session ? (
         <form className="admin-form" onSubmit={signIn}>
           <label>
             Email
             <input
               type="email"
+              autoComplete="username"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               required
@@ -153,6 +239,7 @@ export function AdminPage() {
             Password
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
@@ -161,7 +248,14 @@ export function AdminPage() {
           <button className="button button-primary" type="submit">
             Sign in
           </button>
-          {status && <p role="status">{status}</p>}
+          <button
+            className="text-button"
+            type="button"
+            onClick={sendPasswordEmail}
+          >
+            Set or reset password
+          </button>
+          <p role="status">{status}</p>
         </form>
       ) : !owner ? (
         <div>
@@ -170,51 +264,94 @@ export function AdminPage() {
             Sign out
           </button>
         </div>
+      ) : editing && supabase ? (
+        <ContentEditor
+          client={supabase}
+          row={editing === 'new' ? null : editing}
+          onCancel={() => setEditing(null)}
+          onSaved={(saved) => {
+            setRows((current) =>
+              current.some((item) => item.id === saved.id)
+                ? current.map((item) => (item.id === saved.id ? saved : item))
+                : [...current, saved],
+            )
+            setEditing(null)
+            setStatus('Saved. Publish to update the website.')
+          }}
+        />
       ) : (
         <div className="admin-editor">
-          <div className="admin-toolbar">
-            <span>Owner session active</span>
-            <div className="button-row">
-              <button className="button button-primary" onClick={publish}>
-                Publish
-              </button>
-              <button className="button button-quiet" onClick={signOut}>
-                Sign out
-              </button>
-            </div>
+          <div className="button-row">
+            <button
+              className="button button-primary"
+              onClick={() => setEditing('new')}
+            >
+              Add record
+            </button>
+            <button className="button button-quiet" onClick={publish}>
+              Publish
+            </button>
+            <button className="button button-quiet" onClick={signOut}>
+              Sign out
+            </button>
           </div>
+          <p role="status">{status}</p>
           <p className="muted">
-            Only verified records marked for publication appear after a
-            successful rebuild.
+            Records stay private until you confirm the facts, show them, and
+            publish.
           </p>
-          <div className="admin-table">
-            {rows.length ? (
-              rows.map((row) => (
-                <div className="admin-row" key={row.id}>
-                  <span>
-                    <strong>{row.kind}</strong>
-                    <small>{row.slug}</small>
-                  </span>
-                  <button
-                    className="text-button"
-                    disabled={
-                      !row.is_published && row.payload?.verified !== true
-                    }
-                    onClick={() => toggle(row)}
-                  >
-                    {row.is_published
-                      ? 'Hide'
-                      : row.payload?.verified === true
-                        ? 'Include'
-                        : 'Unverified'}
-                  </button>
-                </div>
-              ))
-            ) : (
-              <p className="muted">No content records loaded yet.</p>
-            )}
-          </div>
-          {status && <p role="status">{status}</p>}
+          {kinds.map(({ value, label }) => (
+            <section key={value} aria-label={label}>
+              <h2>{label}</h2>
+              {rows
+                .filter((row) => row.kind === value)
+                .map((row) => (
+                  <div className="admin-row" key={row.id}>
+                    <span>
+                      <strong>{rowTitle(row)}</strong>
+                      <small>
+                        {row.is_published
+                          ? 'Shown'
+                          : row.payload.verified === true
+                            ? 'Hidden'
+                            : 'Draft, not confirmed'}
+                      </small>
+                    </span>
+                    <span className="row-actions">
+                      {(row.is_published || row.payload.verified === true) && (
+                        <button
+                          className="text-button"
+                          aria-label={`${row.is_published ? 'Hide' : 'Show'} ${rowTitle(row)}`}
+                          onClick={() => toggle(row)}
+                        >
+                          {row.is_published ? 'Hide' : 'Show'}
+                        </button>
+                      )}
+                      <button
+                        className="text-button"
+                        aria-label={`Edit ${rowTitle(row)}`}
+                        onClick={() => {
+                          setStatus('')
+                          setEditing(row)
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="text-button danger"
+                        aria-label={`Delete ${rowTitle(row)}`}
+                        onClick={() => remove(row)}
+                      >
+                        Delete
+                      </button>
+                    </span>
+                  </div>
+                ))}
+              {!rows.some((row) => row.kind === value) && (
+                <p className="muted">Nothing here yet.</p>
+              )}
+            </section>
+          ))}
         </div>
       )}
     </div>

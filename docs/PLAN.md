@@ -1,6 +1,6 @@
 # Portfolio Website Plan
 
-Status: M0–M6 implemented locally; M7 deployment configuration remains external
+Status: Deployed to production; owner inputs, GitHub connection and contact delivery remain. See `docs/PROGRESS.md`.
 Owner: Muhammad Sibtain Khan
 Source of truth: `docs/PROJECT_SCOPE.md`
 

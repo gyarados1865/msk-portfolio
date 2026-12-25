@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
+import { SocialLinks } from '../components/SocialLinks'
 import { validateContact } from '../lib/content'
 
 type FormValues = {
@@ -22,6 +23,12 @@ export function ContactPage() {
   const deliveryEnabled = Boolean(
     import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim(),
   )
+  const hasLinks = Boolean(
+    import.meta.env.VITE_PUBLIC_EMAIL ||
+    import.meta.env.VITE_LINKEDIN_URL ||
+    import.meta.env.VITE_GITHUB_URL ||
+    import.meta.env.VITE_WHATSAPP_URL,
+  )
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>(
@@ -35,6 +42,9 @@ export function ContactPage() {
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors)
       setState('idle')
+      setFeedback('')
+      const first = Object.keys(nextErrors)[0]
+      event.currentTarget.querySelector<HTMLElement>(`[name=${first}]`)?.focus()
       return
     }
     if (values.website) return
@@ -56,7 +66,13 @@ export function ContactPage() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ access_key: accessKey, ...values }),
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject: values.subject.trim(),
+          message: values.message.trim(),
+        }),
       })
       const result = (await response.json()) as {
         success?: boolean
@@ -90,49 +106,10 @@ export function ContactPage() {
       <SectionHeading eyebrow="Contact" title="Let’s talk about the work." />
       <div className="contact-grid">
         <div className="contact-aside">
-          <div className="contact-links">
-            {import.meta.env.VITE_PUBLIC_EMAIL && (
-              <a href={`mailto:${import.meta.env.VITE_PUBLIC_EMAIL}`}>
-                Email ↗
-              </a>
-            )}
-            {import.meta.env.VITE_LINKEDIN_URL && (
-              <a
-                href={import.meta.env.VITE_LINKEDIN_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn ↗
-              </a>
-            )}
-            {import.meta.env.VITE_GITHUB_URL && (
-              <a
-                href={import.meta.env.VITE_GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub ↗
-              </a>
-            )}
-            {import.meta.env.VITE_WHATSAPP_URL && (
-              <a
-                href={import.meta.env.VITE_WHATSAPP_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                WhatsApp ↗
-              </a>
-            )}
-            {!deliveryEnabled &&
-              !import.meta.env.VITE_WHATSAPP_URL &&
-              !import.meta.env.VITE_PUBLIC_EMAIL &&
-              !import.meta.env.VITE_LINKEDIN_URL &&
-              !import.meta.env.VITE_GITHUB_URL && (
-                <span className="muted">
-                  Contact details will be available soon.
-                </span>
-              )}
-          </div>
+          <SocialLinks />
+          {!deliveryEnabled && !hasLinks && (
+            <p className="muted">Contact details will be available soon.</p>
+          )}
         </div>
         {deliveryEnabled && (
           <form className="contact-form" onSubmit={handleSubmit} noValidate>
@@ -150,47 +127,69 @@ export function ContactPage() {
             <label>
               Name
               <input
+                name="name"
+                autoComplete="name"
+                required
                 value={values.name}
                 onChange={(event) => update('name', event.target.value)}
                 aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'name-error' : undefined}
               />
               {errors.name && (
-                <small className="error-text">{errors.name}</small>
+                <small className="error-text" id="name-error">
+                  {errors.name}
+                </small>
               )}
             </label>
             <label>
               Email
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
+                required
                 value={values.email}
                 onChange={(event) => update('email', event.target.value)}
                 aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
               />
               {errors.email && (
-                <small className="error-text">{errors.email}</small>
+                <small className="error-text" id="email-error">
+                  {errors.email}
+                </small>
               )}
             </label>
             <label>
               Subject
               <input
+                name="subject"
+                required
                 value={values.subject}
                 onChange={(event) => update('subject', event.target.value)}
                 aria-invalid={Boolean(errors.subject)}
+                aria-describedby={errors.subject ? 'subject-error' : undefined}
               />
               {errors.subject && (
-                <small className="error-text">{errors.subject}</small>
+                <small className="error-text" id="subject-error">
+                  {errors.subject}
+                </small>
               )}
             </label>
             <label>
               Message
               <textarea
                 rows={6}
+                name="message"
+                required
                 value={values.message}
                 onChange={(event) => update('message', event.target.value)}
                 aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'message-error' : undefined}
               />
               {errors.message && (
-                <small className="error-text">{errors.message}</small>
+                <small className="error-text" id="message-error">
+                  {errors.message}
+                </small>
               )}
             </label>
             <button
