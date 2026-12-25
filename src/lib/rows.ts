@@ -1,5 +1,13 @@
 import { toIsoDate } from './dates'
-import type { Certification, Experience, Project } from '../types/content'
+import type {
+  Certification,
+  Contact,
+  Experience,
+  Profile,
+  Project,
+  Skill,
+  SkillCategory,
+} from '../types/content'
 
 export const projectCategories = [
   'Academic',
@@ -10,7 +18,30 @@ export const projectCategories = [
 export const projectStatuses = ['In progress', 'Completed', 'Archived'] as const
 export const issuers = ['Microsoft', 'Anthropic', 'Google', 'Other'] as const
 
-export type Kind = 'project' | 'certification' | 'experience'
+export const employmentTypes = [
+  'Full-time',
+  'Part-time',
+  'Self-employed',
+  'Freelance',
+  'Contract',
+  'Internship',
+  'Apprenticeship',
+  'Training',
+  'Volunteer',
+] as const
+export const locationTypes = ['On-site', 'Hybrid', 'Remote'] as const
+export const skillFields: [string, SkillCategory][] = [
+  ['frontend', 'Frontend'],
+  ['backend', 'Backend'],
+  ['mobile', 'Mobile'],
+  ['databases', 'Databases'],
+  ['languages', 'Languages'],
+  ['tools', 'Tools'],
+  ['apis', 'APIs and Integrations'],
+]
+
+export type Kind =
+  'project' | 'certification' | 'experience' | 'about' | 'skills' | 'contact'
 export type Row = {
   id: string
   slug: string
@@ -22,6 +53,9 @@ export type ParsedRow =
   | { kind: 'project'; item: Project }
   | { kind: 'certification'; item: Certification }
   | { kind: 'experience'; item: Experience }
+  | { kind: 'about'; item: Omit<Profile, 'name'> }
+  | { kind: 'skills'; item: Skill[] }
+  | { kind: 'contact'; item: Contact }
 
 // Shared by the build and the owner editor, so a record that saves as verified
 // is also a record that builds.
@@ -91,6 +125,8 @@ export function parseRow(row: Row): ParsedRow {
         contribution: text('contribution'),
         startDate,
         endDate,
+        contributors: list('contributors'),
+        associatedWith: text('associatedWith'),
         screenshots: list('screenshots').map(link),
         githubUrl: link(text('githubUrl')),
         liveUrl: link(text('liveUrl')),
@@ -103,10 +139,13 @@ export function parseRow(row: Row): ParsedRow {
       kind: 'experience',
       item: {
         ...base,
+        slug: row.slug,
         organization: text('organization', true),
         role: text('role', true),
         type: text('type'),
         location: text('location'),
+        locationType: text('locationType'),
+        highlights: text('highlights'),
         startDate,
         endDate,
         logo: link(text('logo')),
@@ -133,6 +172,56 @@ export function parseRow(row: Row): ParsedRow {
         verificationCode: text('verificationCode'),
         verificationUrl: link(text('verificationUrl')),
         skills: list('skills'),
+      },
+    }
+  }
+  if (row.kind === 'about')
+    return {
+      kind: 'about',
+      item: {
+        verified: true,
+        headline: text('headline'),
+        intro: text('intro'),
+        bio: text('bio', true),
+        location: text('location'),
+        education: text('education'),
+        semester: text('semester'),
+        interests: list('interests'),
+        goals: list('goals'),
+        currentLearning: list('currentLearning'),
+        photo: link(text('photo')),
+        cvUrl: link(text('cvUrl')),
+      },
+    }
+  if (row.kind === 'skills')
+    return {
+      kind: 'skills',
+      item: skillFields.flatMap(([field, category]) =>
+        list(field).map((name) => ({
+          id: `${field}-${name}`,
+          name,
+          category,
+          verified: true,
+        })),
+      ),
+    }
+  if (row.kind === 'contact') {
+    const email = text('email', true)
+    if (!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(email))
+      throw new Error('Enter a valid email address')
+    const whatsapp = text('whatsapp').replace(/[\s()+-]/g, '')
+    if (whatsapp && !/^[1-9]\d{7,14}$/.test(whatsapp))
+      throw new Error('Enter the WhatsApp number with its country code')
+    return {
+      kind: 'contact',
+      item: {
+        email,
+        whatsapp,
+        linkedinUrl: link(text('linkedinUrl')),
+        githubUrl: link(text('githubUrl')),
+        instagramUrl: link(text('instagramUrl')),
+        location: text('location'),
+        formKey: text('formKey'),
       },
     }
   }

@@ -92,3 +92,13 @@ Not done or not verified:
 - Checked locally with temporary sample records: editor, uploads, dates and all populated page layouts at 360 px and 1280 px.
 - The owner published the first record, DecodeLabs, through the editor.
 - Still open: GitHub connection and Publish button, contact form delivery, remaining owner content, and a physical phone check.
+
+## 2026-12-25 — Editable pages, details and contact
+
+- About, Skills and Contact are edited at `/admin` beside projects, certifications and experience.
+- Forms have month and year lists, "I currently work here", employment and location types, skill tags, contributors, character counts and a PDF CV upload.
+- Experience entries and project cards are clickable. Each experience entry has its own page with its details and pictures.
+- Contact page shows the owner's Gmail and a numbered form. Without a Web3Forms key it opens a Gmail draft in the visitor's account.
+- GitHub is connected to Vercel, and the deploy hook for Publish is stored.
+- Verified: 31 tests, lint, types, build and the live permission checks pass. All pages open by clicking on the live site. Mobile Lighthouse: contact 96/100/100/100, experience detail 97/100/100/100. No overflow at 360 px with sample records.
+- Not verified: Publish pressed by the signed-in owner, saving the new forms with the real owner login, a real PDF upload, message delivery, and a physical phone.

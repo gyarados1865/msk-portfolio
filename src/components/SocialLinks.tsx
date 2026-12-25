@@ -1,13 +1,15 @@
-const env = import.meta.env
+import { contact } from '../data/public'
 
 export function SocialLinks() {
+  if (!contact) return null
   const links = [
-    ['Email', env.VITE_PUBLIC_EMAIL && `mailto:${env.VITE_PUBLIC_EMAIL}`],
-    ['LinkedIn', env.VITE_LINKEDIN_URL],
-    ['GitHub', env.VITE_GITHUB_URL],
-    ['WhatsApp', env.VITE_WHATSAPP_URL],
-  ].filter((link): link is [string, string] => Boolean(link[1]))
-  if (!links.length) return null
+    ['Gmail', `mailto:${contact.email}`],
+    ['WhatsApp', contact.whatsapp && `https://wa.me/${contact.whatsapp}`],
+    ['LinkedIn', contact.linkedinUrl],
+    ['GitHub', contact.githubUrl],
+    ['Instagram', contact.instagramUrl],
+  ].filter(([, href]) => href)
+  if (!contact.email.toLowerCase().endsWith('@gmail.com')) links[0][0] = 'Email'
   return (
     <ul className="social-links" aria-label="Contact links">
       {links.map(([label, href]) => (

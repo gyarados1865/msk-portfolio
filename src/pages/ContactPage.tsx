@@ -1,40 +1,78 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { SocialLinks } from '../components/SocialLinks'
+import { contact } from '../data/public'
+import { gmailDraft, type Message } from '../lib/contact'
 import { validateContact } from '../lib/content'
 
-type FormValues = {
-  name: string
-  email: string
-  subject: string
-  message: string
-  website: string
-}
-const initialValues: FormValues = {
+const initialValues = {
   name: '',
   email: '',
+  organization: '',
   subject: '',
   message: '',
   website: '',
 }
+type FormValues = Message & { website: string }
+
+const questions: {
+  name: keyof Message
+  label: string
+  placeholder: string
+  type?: string
+  optional?: boolean
+}[] = [
+  { name: 'name', label: 'What’s your name?', placeholder: 'Your full name' },
+  {
+    name: 'email',
+    label: 'What’s your email?',
+    placeholder: 'you@example.com',
+    type: 'email',
+  },
+  {
+    name: 'organization',
+    label: 'Name of your organization?',
+    placeholder: 'Company or university',
+    optional: true,
+  },
+  {
+    name: 'subject',
+    label: 'What is this about?',
+    placeholder: 'Internship, project, collaboration…',
+  },
+  { name: 'message', label: 'Your message', placeholder: 'Tell me more…' },
+]
+
+/** Pakistan time. Empty until the browser takes over, so the HTML matches. */
+function useLocalTime() {
+  const [time, setTime] = useState('')
+  useEffect(() => {
+    const update = () =>
+      setTime(
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Karachi',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date()),
+      )
+    update()
+    const timer = window.setInterval(update, 15000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return time
+}
 
 export function ContactPage() {
-  const deliveryEnabled = Boolean(
-    import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim(),
-  )
-  const hasLinks = Boolean(
-    import.meta.env.VITE_PUBLIC_EMAIL ||
-    import.meta.env.VITE_LINKEDIN_URL ||
-    import.meta.env.VITE_GITHUB_URL ||
-    import.meta.env.VITE_WHATSAPP_URL,
-  )
-  const [values, setValues] = useState(initialValues)
+  const accessKey =
+    contact?.formKey || import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
+  const time = useLocalTime()
+  const [values, setValues] = useState<FormValues>(initialValues)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle',
   )
   const [feedback, setFeedback] = useState('')
+  const [draft, setDraft] = useState('')
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -48,15 +86,14 @@ export function ContactPage() {
       return
     }
     if (values.website) return
-    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
+    setErrors({})
     if (!accessKey) {
-      setState('error')
-      setFeedback(
-        'Contact delivery is not configured yet. Please use the public email once it is added.',
-      )
+      if (!contact) return
+      const link = gmailDraft(contact.email, values)
+      window.open(link, '_blank', 'noopener')
+      setDraft(link)
       return
     }
-    setErrors({})
     setState('loading')
     setFeedback('')
     try {
@@ -70,6 +107,7 @@ export function ContactPage() {
           access_key: accessKey,
           name: values.name.trim(),
           email: values.email.trim(),
+          organization: values.organization.trim(),
           subject: values.subject.trim(),
           message: values.message.trim(),
         }),
@@ -95,23 +133,72 @@ export function ContactPage() {
 
   function update(field: keyof FormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
+    setDraft('')
     if (errors[field]) setErrors((current) => ({ ...current, [field]: '' }))
   }
+  const links = contact
+    ? [
+        ['LinkedIn', contact.linkedinUrl],
+        ['GitHub', contact.githubUrl],
+        ['Instagram', contact.instagramUrl],
+      ].filter(([, href]) => href)
+    : []
   return (
     <div className="page-container page-top contact-page">
       <RouteMeta
         title="Contact — Muhammad Sibtain Khan"
         description="Contact Muhammad Sibtain Khan."
       />
-      <SectionHeading eyebrow="Contact" title="Let’s talk about the work." />
       <div className="contact-grid">
         <div className="contact-aside">
-          <SocialLinks />
-          {!deliveryEnabled && !hasLinks && (
-            <p className="muted">Contact details will be available soon.</p>
+          <SectionHeading
+            eyebrow="Contact"
+            title="Let’s talk about the work."
+          />
+          {contact ? (
+            <>
+              <div className="contact-facts">
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                {contact.location && (
+                  <p>
+                    {contact.location}
+                    {time && ` · ${time} GMT+5`}
+                  </p>
+                )}
+              </div>
+              {(contact.whatsapp || links.length > 0) && (
+                <div className="button-row">
+                  {contact.whatsapp && (
+                    <a
+                      className="button button-quiet"
+                      href={`https://wa.me/${contact.whatsapp}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Message on WhatsApp <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {links.map(([label, href]) => (
+                    <a
+                      className="button button-quiet"
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {label} <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            !accessKey && (
+              <p className="muted">Contact details will be available soon.</p>
+            )
           )}
         </div>
-        {deliveryEnabled && (
+        {(accessKey || contact) && (
           <form className="contact-form" onSubmit={handleSubmit} noValidate>
             <div className="honeypot" aria-hidden="true">
               <label>
@@ -124,93 +211,82 @@ export function ContactPage() {
                 />
               </label>
             </div>
-            <label>
-              Name
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                value={values.name}
-                onChange={(event) => update('name', event.target.value)}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? 'name-error' : undefined}
-              />
-              {errors.name && (
-                <small className="error-text" id="name-error">
-                  {errors.name}
-                </small>
-              )}
-            </label>
-            <label>
-              Email
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                value={values.email}
-                onChange={(event) => update('email', event.target.value)}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'email-error' : undefined}
-              />
-              {errors.email && (
-                <small className="error-text" id="email-error">
-                  {errors.email}
-                </small>
-              )}
-            </label>
-            <label>
-              Subject
-              <input
-                name="subject"
-                required
-                value={values.subject}
-                onChange={(event) => update('subject', event.target.value)}
-                aria-invalid={Boolean(errors.subject)}
-                aria-describedby={errors.subject ? 'subject-error' : undefined}
-              />
-              {errors.subject && (
-                <small className="error-text" id="subject-error">
-                  {errors.subject}
-                </small>
-              )}
-            </label>
-            <label>
-              Message
-              <textarea
-                rows={6}
-                name="message"
-                required
-                value={values.message}
-                onChange={(event) => update('message', event.target.value)}
-                aria-invalid={Boolean(errors.message)}
-                aria-describedby={errors.message ? 'message-error' : undefined}
-              />
-              {errors.message && (
-                <small className="error-text" id="message-error">
-                  {errors.message}
-                </small>
-              )}
-            </label>
+            {questions.map((question, index) => {
+              const { name, label, placeholder, type, optional } = question
+              const error = errors[name]
+              const shared = {
+                id: name,
+                name,
+                placeholder,
+                required: !optional,
+                value: values[name],
+                'aria-invalid': Boolean(error),
+                'aria-describedby': error ? `${name}-error` : undefined,
+                onChange: (
+                  event: React.ChangeEvent<
+                    HTMLInputElement | HTMLTextAreaElement
+                  >,
+                ) => update(name, event.target.value),
+              }
+              return (
+                <div className="question" key={name}>
+                  <label htmlFor={name}>
+                    <span aria-hidden="true">0{index + 1}</span>
+                    {label}
+                    {optional && <small> Optional</small>}
+                  </label>
+                  {name === 'message' ? (
+                    <textarea rows={3} {...shared} />
+                  ) : (
+                    <input
+                      type={type ?? 'text'}
+                      autoComplete={name === 'subject' ? 'off' : name}
+                      {...shared}
+                    />
+                  )}
+                  {error && (
+                    <small className="error-text" id={`${name}-error`}>
+                      {error}
+                    </small>
+                  )}
+                </div>
+              )
+            })}
             <button
               className="button button-primary"
               disabled={state === 'loading'}
               type="submit"
             >
-              {state === 'loading' ? 'Sending…' : 'Send message ↗'}
+              {state === 'loading'
+                ? 'Sending…'
+                : accessKey
+                  ? 'Send message'
+                  : 'Continue in Gmail'}{' '}
+              <span aria-hidden="true">↗</span>
             </button>
-            {feedback && (
-              <p
-                className={
-                  state === 'success'
-                    ? 'form-feedback success-text'
-                    : 'form-feedback error-text'
-                }
-                role="status"
-              >
-                {feedback}
-              </p>
-            )}
+            <div role="status">
+              {draft && (
+                <p className="form-feedback">
+                  Your message is ready in Gmail. Press Send there to deliver
+                  it. If Gmail did not open,{' '}
+                  <a href={draft} target="_blank" rel="noreferrer">
+                    open it here
+                  </a>
+                  .
+                </p>
+              )}
+              {feedback && (
+                <p
+                  className={
+                    state === 'success'
+                      ? 'form-feedback success-text'
+                      : 'form-feedback error-text'
+                  }
+                >
+                  {feedback}
+                </p>
+              )}
+            </div>
           </form>
         )}
       </div>

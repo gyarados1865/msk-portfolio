@@ -16,3 +16,6 @@
 - The admin form and the build share the same validation, so a confirmed record cannot break a deployment.
 - Unknown addresses return a real 404 instead of the home page. Every public route is pre-rendered, so deep links still work without a catch-all rewrite.
 - Pages use resized WebP portraits. The original PNG is kept unaltered.
+- At the owner's request, about, skills and contact are edited at `/admin`. Each is a single record. Contact link environment variables were removed.
+- Confirming a draft also shows it. A confirmed record that was hidden stays hidden when edited.
+- The contact form falls back to a Gmail draft when no Web3Forms key is set, and never claims the message was sent.

@@ -97,6 +97,22 @@ export function ProjectDetail({ project }: { project: Project }) {
               </div>
             </>
           )}
+          {(project.contributors?.length || project.associatedWith) && (
+            <div className="detail-list">
+              {project.associatedWith && (
+                <div>
+                  <span>Associated with</span>
+                  <strong>{project.associatedWith}</strong>
+                </div>
+              )}
+              {project.contributors && project.contributors.length > 0 && (
+                <div>
+                  <span>Contributors</span>
+                  <strong>{project.contributors.join(', ')}</strong>
+                </div>
+              )}
+            </div>
+          )}
           {project.features.length > 0 && (
             <>
               <h2>Features</h2>

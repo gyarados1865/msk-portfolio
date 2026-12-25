@@ -19,7 +19,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 ## 3. Stack
 
 - React, TypeScript (strict), Vite, Tailwind CSS, React Router
-- Profile and skills in typed files under `src/data/`; projects, certifications and experience in Supabase, loaded at build time through one content module
+- About, skills, contact, projects, certifications and experience in Supabase, loaded at build time through one content module
 - Supabase Auth, Postgres and Storage for the admin panel
 - Hosting: Vercel, with an SPA rewrite in `vercel.json` so deep links work
 - Pre-render public routes so each has its own title and social preview
@@ -33,7 +33,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 | `/about`          | Bio, education, interests, goals, current learning, CV download (hidden until a CV exists)                                                                                      |
 | `/projects`       | Cards with filters for category, technology and status                                                                                                                          |
 | `/projects/:slug` | Overview, problem, solution, features, stack, personal contribution, screenshots, status, GitHub and live links                                                                 |
-| `/experience`     | Timeline: organization, role, type, location, dates, responsibilities, achievements, technologies                                                                               |
+| `/experience`     | Timeline: organization, role, type, location, dates, responsibilities, achievements, technologies; each entry opens its own page                                                |
 | `/certifications` | Grouped by issuer; search by title; filter by issuer, topic and year                                                                                                            |
 | `/skills`         | Category cards                                                                                                                                                                  |
 | `/contact`        | Gmail, WhatsApp, LinkedIn, GitHub and a form                                                                                                                                    |
@@ -56,7 +56,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 
 - A small lock icon at the bottom left of the footer opens `/admin`. Give it the label "Owner login" for screen readers. No other links to it; `noindex`, not in the sitemap.
 - One owner account, public sign-ups disabled.
-- Add, edit, delete and hide projects, certifications and experience; upload images.
+- Edit the about, skills and contact pages. Add, edit, delete and hide projects, certifications and experience. Upload images and a PDF CV.
 - Row Level Security on tables and Storage allows writes only from the owner's user ID. The icon and route are not security.
 - The secret/`service_role` key never reaches the browser.
 - "Publish" calls a server function that checks the owner's session, then triggers the Vercel deploy hook.
@@ -64,7 +64,8 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 
 **Contact form.**
 
-- Fields: name, email, subject, message, all validated.
+- Fields: name, email, organization (optional), subject, message, all validated.
+- Without a Web3Forms key, the form opens a ready-to-send draft in the visitor's Gmail and says so.
 - Service: Web3Forms (check current free limits before integrating). Its access key is designed to be public; store it in an environment variable anyway.
 - Include a honeypot, a loading state, and real success and error states.
 

@@ -5,11 +5,15 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import { ContentEditor } from '../src/components/ContentEditor'
+import { ExperienceEntry } from '../src/components/ExperienceEntry'
 import { ImagePreview } from '../src/components/ImagePreview'
+import { fromRows } from '../scripts/public-content'
+import { gmailDraft } from '../src/lib/contact'
 import { filterCertifications } from '../src/lib/content'
 import { formatDay, formatPeriod, toIsoDate } from '../src/lib/dates'
 import { mediaPaths, slugify, toForm, toPayload } from '../src/lib/editor'
 import { parseRow } from '../src/lib/rows'
+import { ExperienceDetail } from '../src/pages/ExperienceDetailPage'
 import { ProjectDetail } from '../src/pages/ProjectDetailPage'
 import type { Certification, Project } from '../src/types/content'
 
@@ -61,13 +65,17 @@ it('saves an unconfirmed draft as private', async () => {
   render(
     <ContentEditor
       client={client}
+      kind="project"
       row={null}
       onSaved={onSaved}
       onCancel={vi.fn()}
     />,
   )
-  await userEvent.type(screen.getByLabelText('Name *'), 'Test Fixture')
-  await userEvent.type(screen.getByLabelText(/^Technologies/), 'One{enter}Two')
+  await userEvent.type(screen.getByLabelText('Project name *'), 'Test Fixture')
+  await userEvent.type(
+    screen.getByLabelText('Skills used'),
+    'One{enter}Two,one',
+  )
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(onSaved).toHaveBeenCalled())
   expect(saved.mock.calls[0][0]).toMatchObject({
@@ -82,16 +90,17 @@ it('will not confirm a record with missing required facts', async () => {
   render(
     <ContentEditor
       client={client}
+      kind="project"
       row={null}
       onSaved={vi.fn()}
       onCancel={vi.fn()}
     />,
   )
-  await userEvent.type(screen.getByLabelText('Name *'), 'Fixture')
-  await userEvent.click(screen.getByRole('checkbox'))
+  await userEvent.type(screen.getByLabelText('Project name *'), 'Fixture')
+  await userEvent.click(screen.getByLabelText(/shown on my website/))
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(screen.getByRole('status')).toHaveTextContent(
-    'Fill in: Category, Status, Summary.',
+    'Fill in: Category, Status, Short summary.',
   )
   expect(saved).not.toHaveBeenCalled()
 })
@@ -102,6 +111,7 @@ it('hides a shown record when its confirmation is withdrawn and removes replaced
   render(
     <ContentEditor
       client={client}
+      kind="project"
       row={{
         id: 'one',
         kind: 'project',
@@ -119,7 +129,7 @@ it('hides a shown record when its confirmation is withdrawn and removes replaced
     />,
   )
   await userEvent.click(screen.getByRole('button', { name: 'Remove image 1' }))
-  await userEvent.click(screen.getByRole('checkbox'))
+  await userEvent.click(screen.getByLabelText(/shown on my website/))
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(onSaved).toHaveBeenCalled())
   expect(saved.mock.calls[0][0]).toMatchObject({
@@ -135,6 +145,7 @@ it('uploads images, rejects other files and cleans up on cancel', async () => {
   render(
     <ContentEditor
       client={client}
+      kind="project"
       row={null}
       onSaved={vi.fn()}
       onCancel={onCancel}
@@ -271,21 +282,128 @@ it('rejects unusable dates and accepts pictures for experience', () => {
   })
 })
 
-it('offers date pickers and picture upload for experience', async () => {
-  const { client } = fakeClient()
+it('offers month and year lists, and hides the end while current', async () => {
+  const { client, saved } = fakeClient()
+  const onSaved = vi.fn()
   render(
     <ContentEditor
       client={client}
-      row={entry}
-      onSaved={vi.fn()}
+      kind="experience"
+      row={{ ...entry, payload: { ...entry.payload, endDate: '2026-08-12' } }}
+      onSaved={onSaved}
       onCancel={vi.fn()}
     />,
   )
-  const start = screen.getByLabelText(/^Start date/)
-  const end = screen.getByLabelText(/^End date/)
-  expect(start).toHaveAttribute('type', 'date')
-  expect(start).toHaveValue('2026-07-01')
-  expect(end).toHaveAttribute('min', '2026-07-01')
+  expect(screen.getByLabelText('Start date month')).toHaveValue('07')
+  expect(screen.getByLabelText('Start date year')).toHaveValue('2026')
   expect(screen.getByLabelText('Upload pictures')).toBeInTheDocument()
-  expect(screen.getByLabelText('Upload logo')).toBeInTheDocument()
+  await userEvent.selectOptions(screen.getByLabelText('End date month'), '')
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(screen.getByRole('status')).toHaveTextContent(
+    /both a month and a year/,
+  )
+  await userEvent.click(screen.getByLabelText('I currently work here'))
+  expect(screen.queryByLabelText('End date month')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await waitFor(() => expect(onSaved).toHaveBeenCalled())
+  expect(saved.mock.calls[0][0].payload).toMatchObject({
+    current: true,
+    startDate: '2026-07',
+    endDate: '',
+  })
+})
+
+it('shows a draft once it is confirmed, but keeps a hidden record hidden', async () => {
+  for (const [verified, shown] of [
+    [false, true],
+    [true, false],
+  ]) {
+    const { client, saved } = fakeClient()
+    render(
+      <ContentEditor
+        client={client}
+        kind="contact"
+        row={{
+          id: 'c',
+          kind: 'contact',
+          slug: 'contact',
+          is_published: false,
+          payload: { verified, email: 'fixture@example.com' },
+        }}
+        onSaved={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    )
+    if (!verified)
+      await userEvent.click(screen.getByLabelText(/shown on my website/))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(saved.mock.calls[0][0].is_published).toBe(shown)
+    cleanup()
+  }
+})
+
+it('builds the about, skills and contact pages from records', () => {
+  const row = (kind: string, payload: object) => ({
+    id: kind,
+    kind,
+    slug: kind,
+    is_published: true,
+    payload: { verified: true, ...payload },
+  })
+  const snapshot = fromRows([
+    row('about', { bio: 'Fixture bio' }),
+    row('skills', { frontend: ['React'], apis: ['REST'] }),
+    row('contact', { email: 'a@example.com', whatsapp: '+92 300 1234567' }),
+  ])
+  expect(snapshot.profile).toMatchObject({ verified: true, bio: 'Fixture bio' })
+  expect(snapshot.skills.map((skill) => skill.category)).toEqual([
+    'Frontend',
+    'APIs and Integrations',
+  ])
+  expect(snapshot.contact?.whatsapp).toBe('923001234567')
+  expect(() => fromRows([row('contact', { email: 'nope' })])).toThrow(/email/)
+  expect(() =>
+    fromRows([row('contact', { email: 'a@example.com', whatsapp: '0300' })]),
+  ).toThrow(/country code/)
+})
+
+it('opens experience details with every picture', () => {
+  const parsed = parseRow({
+    ...entry,
+    payload: {
+      ...entry.payload,
+      highlights: 'Fixture highlight',
+      photos: [root + 'a.webp', root + 'b.webp'],
+    },
+  })
+  if (parsed.kind !== 'experience') throw new Error('Wrong kind')
+  render(
+    <MemoryRouter>
+      <ExperienceEntry item={parsed.item} />
+      <ExperienceDetail item={parsed.item} />
+    </MemoryRouter>,
+  )
+  expect(
+    screen.getByRole('link', { name: 'Tester · Fixture' }),
+  ).toHaveAttribute('href', '/experience/one')
+  expect(screen.getAllByRole('button', { name: /enlarge/i })).toHaveLength(2)
+  expect(screen.getByText('Fixture highlight')).toBeInTheDocument()
+})
+
+it('prepares a complete Gmail draft', () => {
+  const url = new URL(
+    gmailDraft('to@example.com', {
+      name: 'Ana & Co',
+      email: 'ana@example.com',
+      organization: '',
+      subject: 'Hello?',
+      message: 'Line one\nLine two',
+    }),
+  )
+  expect(url.origin).toBe('https://mail.google.com')
+  expect(url.searchParams.get('to')).toBe('to@example.com')
+  expect(url.searchParams.get('su')).toBe('Hello?')
+  expect(url.searchParams.get('body')).toBe(
+    'Line one\nLine two\n\nAna & Co\nana@example.com',
+  )
 })

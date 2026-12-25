@@ -31,6 +31,7 @@ export function localSnapshot(): Snapshot {
     projects: published(projects),
     certifications: published(certifications),
     experience: published(experience),
+    contact: null,
   }
 }
 
@@ -44,7 +45,12 @@ export function fromRows(rows: Row[]): Snapshot {
     const parsed = parseRow(row)
     if (parsed.kind === 'project') snapshot.projects.push(parsed.item)
     else if (parsed.kind === 'experience') snapshot.experience.push(parsed.item)
-    else snapshot.certifications.push(parsed.item)
+    else if (parsed.kind === 'certification')
+      snapshot.certifications.push(parsed.item)
+    else if (parsed.kind === 'about')
+      snapshot.profile = { ...parsed.item, name: snapshot.profile.name }
+    else if (parsed.kind === 'skills') snapshot.skills = parsed.item
+    else snapshot.contact = parsed.item
   }
   const latest = (a = '', b = '') => b.localeCompare(a)
   snapshot.experience.sort((a, b) => latest(a.startDate, b.startDate))

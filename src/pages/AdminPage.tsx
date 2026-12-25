@@ -12,7 +12,7 @@ import {
 
 function rowTitle(row: Row) {
   const key = kinds.find((item) => item.value === row.kind)?.title ?? ''
-  const title = row.payload[key]
+  const title = key && row.payload[key]
   return typeof title === 'string' && title ? title : row.slug
 }
 
@@ -25,7 +25,10 @@ export default function AdminPage() {
   const [session, setSession] = useState(false)
   const [owner, setOwner] = useState(false)
   const [rows, setRows] = useState<Row[]>([])
-  const [editing, setEditing] = useState<Row | 'new' | null>(null)
+  const [editing, setEditing] = useState<{
+    kind: Kind
+    row: Row | null
+  } | null>(null)
   const [status, setStatus] = useState('')
 
   useEffect(() => {
@@ -171,6 +174,11 @@ export default function AdminPage() {
         : 'Deleted. Publish to update the website.',
     )
   }
+  function open(kind: Kind, row: Row | null) {
+    setStatus('')
+    setEditing({ kind, row })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   async function publish() {
     if (!supabase) return
     setStatus('Publishing…')
@@ -267,7 +275,9 @@ export default function AdminPage() {
       ) : editing && supabase ? (
         <ContentEditor
           client={supabase}
-          row={editing === 'new' ? null : editing}
+          kind={editing.kind}
+          row={editing.row}
+          rows={rows}
           onCancel={() => setEditing(null)}
           onSaved={(saved) => {
             setRows((current) =>
@@ -282,13 +292,7 @@ export default function AdminPage() {
       ) : (
         <div className="admin-editor">
           <div className="button-row">
-            <button
-              className="button button-primary"
-              onClick={() => setEditing('new')}
-            >
-              Add record
-            </button>
-            <button className="button button-quiet" onClick={publish}>
+            <button className="button button-primary" onClick={publish}>
               Publish
             </button>
             <button className="button button-quiet" onClick={signOut}>
@@ -297,18 +301,29 @@ export default function AdminPage() {
           </div>
           <p role="status">{status}</p>
           <p className="muted">
-            Records stay private until you confirm the facts, show them, and
-            publish.
+            Changes appear on the website after you publish.
           </p>
-          {kinds.map(({ value, label }) => (
+          {kinds.map(({ value, label, add, single }) => (
             <section key={value} aria-label={label}>
-              <h2>{label}</h2>
+              <div className="admin-section">
+                <h2>{label}</h2>
+                {(!single || !rows.some((row) => row.kind === value)) && (
+                  <button
+                    className="button button-quiet"
+                    onClick={() => open(value, null)}
+                  >
+                    {single ? `Set up ${label.toLowerCase()}` : `+ ${add}`}
+                  </button>
+                )}
+              </div>
               {rows
                 .filter((row) => row.kind === value)
                 .map((row) => (
                   <div className="admin-row" key={row.id}>
                     <span>
-                      <strong>{rowTitle(row)}</strong>
+                      <strong>
+                        {single ? `${label} page` : rowTitle(row)}
+                      </strong>
                       <small>
                         {row.is_published
                           ? 'Shown'
@@ -330,10 +345,7 @@ export default function AdminPage() {
                       <button
                         className="text-button"
                         aria-label={`Edit ${rowTitle(row)}`}
-                        onClick={() => {
-                          setStatus('')
-                          setEditing(row)
-                        }}
+                        onClick={() => open(value, row)}
                       >
                         Edit
                       </button>

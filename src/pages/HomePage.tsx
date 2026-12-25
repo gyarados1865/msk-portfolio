@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CertificationCard } from '../components/CertificationCard'
+import { ExperienceEntry } from '../components/ExperienceEntry'
 import { RouteMeta } from '../components/RouteMeta'
 import { SocialLinks } from '../components/SocialLinks'
 import { ProjectCard } from '../components/ProjectCard'
@@ -12,7 +13,6 @@ import {
   skills,
 } from '../data/public'
 import { followPointer, resetPointer } from '../lib/motion'
-import { ExperienceEntry } from './ExperiencePage'
 
 export function HomePage() {
   const publicProjects = published(projects).slice(0, 3)
@@ -63,11 +63,16 @@ export function HomePage() {
         <div className="portrait-frame">
           <div className="portrait-glow" />
           <img
-            src="/images/profile-cutout-640.webp"
-            srcSet="/images/profile-cutout-400.webp 400w, /images/profile-cutout-640.webp 640w, /images/profile-cutout-900.webp 900w"
-            sizes="(max-width: 800px) 350px, 480px"
-            width="1183"
-            height="1330"
+            {...(profile.photo
+              ? { src: profile.photo }
+              : {
+                  src: '/images/profile-cutout-640.webp',
+                  srcSet:
+                    '/images/profile-cutout-400.webp 400w, /images/profile-cutout-640.webp 640w, /images/profile-cutout-900.webp 900w',
+                  sizes: '(max-width: 800px) 350px, 480px',
+                  width: 1183,
+                  height: 1330,
+                })}
             fetchPriority="high"
             alt="Portrait of Muhammad Sibtain Khan"
           />
