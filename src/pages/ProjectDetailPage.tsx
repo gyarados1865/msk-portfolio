@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { ImagePreview } from '../components/ImagePreview'
+import { Words } from '../components/Words'
 import { RouteMeta } from '../components/RouteMeta'
 import { StatusBadge } from '../components/StatusBadge'
 import { projects } from '../data/public'
@@ -48,7 +49,9 @@ export function ProjectDetail({ project }: { project: Project }) {
       </p>
       <div className="detail-heading">
         <div>
-          <h1>{project.name}</h1>
+          <h1>
+            <Words text={project.name} />
+          </h1>
           <p className="lede">{project.summary}</p>
         </div>
         <StatusBadge>{project.status}</StatusBadge>

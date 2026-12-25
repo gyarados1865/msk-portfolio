@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { SocialLinks } from './SocialLinks'
-import { usePageMotion } from '../lib/motion'
+import { usePageMotion, usePointerEffects } from '../lib/motion'
 import { toggleTheme } from '../lib/theme'
+import { spreadFrom } from '../lib/transition'
+import { countVisit } from '../lib/visits'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const links = [
@@ -19,10 +21,13 @@ export function Layout() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
+    countVisit(pathname)
   }, [pathname])
   const main = usePageMotion(pathname)
+  const glow = usePointerEffects()
   return (
     <div className="site-shell">
+      <div className="page-glow" ref={glow} aria-hidden="true" />
       <div className="scroll-progress" aria-hidden="true" />
       <a className="skip-link" href="#content">
         Skip to content
@@ -70,7 +75,7 @@ export function Layout() {
         <button
           className="theme-toggle"
           type="button"
-          onClick={toggleTheme}
+          onClick={(event) => spreadFrom(event.currentTarget, toggleTheme)}
           aria-label="Switch between light and dark mode"
           title="Light or dark mode"
         >

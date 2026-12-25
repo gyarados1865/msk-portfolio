@@ -67,6 +67,8 @@ export function Preview({ version }: { version: number }) {
           ref={web}
           source={{ uri: site + path }}
           style={styles.web}
+          // The website does not count visits from the owner's devices.
+          injectedJavaScriptBeforeContentLoaded="localStorage.setItem('owner-device', 'yes'); true;"
           startInLoadingState
           renderLoading={() => (
             <ActivityIndicator

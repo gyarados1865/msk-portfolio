@@ -132,3 +132,11 @@ Not done or not verified:
 - The owner's photo is on the Contact page. The large "Credentials." heading is gone from the home page.
 - Verified: all public pages meet 4.5:1 text contrast in both modes and do not overflow at 360 px. The app's list, form and dialogs were viewed in light mode with sample data.
 - Not verified: the app's light mode on a physical phone.
+
+## 2026-12-25 — More interactive motion
+
+- Headings rise in word by word. Cards tilt and light up under the mouse, buttons lean towards it, and a soft glow follows it.
+- Changing between light and dark spreads out from the button. Changing between list and grid glides the cards.
+- While scrolling, the home page's skill rows slide, the timeline line draws itself and the contact banner widens.
+- Verified in Chrome at 1280 px and 360 px and with reduced motion: no errors, no sideways overflow and nothing left hidden. Scrolling the home page held 60 frames a second on the development computer.
+- Not verified: Safari, Firefox and a physical phone.

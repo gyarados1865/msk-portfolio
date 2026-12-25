@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
 import { EmptyState } from '../components/EmptyState'
 import { ImagePreview } from '../components/ImagePreview'
+import { Words } from '../components/Words'
 import { RouteMeta } from '../components/RouteMeta'
 import { certifications } from '../data/public'
 import { formatDay } from '../lib/dates'
@@ -48,7 +49,9 @@ export function CertificationDetail({ cert }: { cert: Certification }) {
         description={`${cert.title}, issued by ${cert.issuer}.`}
       />
       <p className="eyebrow">{cert.issuer}</p>
-      <h1>{cert.title}</h1>
+      <h1>
+        <Words text={cert.title} />
+      </h1>
       <div className="detail-grid">
         <div>
           {pictures.map(([label, src]) => (

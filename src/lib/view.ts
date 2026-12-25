@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { glide } from './transition'
 
 export type View = 'list' | 'grid'
 
@@ -15,7 +16,7 @@ export function useView(page: string, usual: View) {
     }
   }, [page])
   function choose(next: View) {
-    setView(next)
+    if (next !== view) glide('.project-card, .cert-card', () => setView(next))
     try {
       localStorage.setItem('view-' + page, next)
     } catch {

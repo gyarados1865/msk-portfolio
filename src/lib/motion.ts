@@ -14,7 +14,7 @@ const revealed = [
 ].join(',')
 const ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
 
-function motionAllowed() {
+export function motionAllowed() {
   return (
     typeof IntersectionObserver === 'function' &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -96,4 +96,85 @@ export function followPointer(event: React.PointerEvent<HTMLElement>) {
 export function resetPointer(event: React.PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty('--x', '0')
   event.currentTarget.style.setProperty('--y', '0')
+}
+
+const cards = '.project-card, .skill-card, .cert-card, .timeline .entry'
+
+/**
+ * Follows the mouse across the whole page: cards tilt and light up under it,
+ * buttons lean towards it, and a soft glow trails behind. One listener does
+ * this for every page. Touch screens are unaffected.
+ */
+export function usePointerEffects() {
+  const glow = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!motionAllowed()) return
+    let frame = 0
+    let last: PointerEvent | undefined
+    let active: HTMLElement[] = []
+    function clear(element: HTMLElement) {
+      for (const name of ['--tilt-x', '--tilt-y', '--pull-x', '--pull-y'])
+        element.style.removeProperty(name)
+    }
+    function update() {
+      frame = 0
+      if (!last) return
+      const { clientX, clientY, target } = last
+      glow.current?.style.setProperty(
+        'transform',
+        `translate(${clientX}px, ${clientY}px)`,
+      )
+      glow.current?.setAttribute('data-on', '')
+      const at = target instanceof Element ? target : null
+      const card = at?.closest<HTMLElement>(cards)
+      const button = at?.closest<HTMLElement>('.button')
+      const next = [card, button].filter((item) => item != null)
+      for (const item of active) if (!next.includes(item)) clear(item)
+      active = next
+      if (card) {
+        const box = card.getBoundingClientRect()
+        const x = (clientX - box.left) / box.width
+        const y = (clientY - box.top) / box.height
+        // Wide cards tilt less, or their edges would move too far.
+        const most = Math.min(7, 2200 / box.width)
+        const { style } = card
+        style.setProperty('--light-x', (x * 100).toFixed(1) + '%')
+        style.setProperty('--light-y', (y * 100).toFixed(1) + '%')
+        style.setProperty('--tilt-x', ((0.5 - y) * most).toFixed(2) + 'deg')
+        style.setProperty('--tilt-y', ((x - 0.5) * most).toFixed(2) + 'deg')
+      }
+      if (button) {
+        const box = button.getBoundingClientRect()
+        const { style } = button
+        style.setProperty(
+          '--pull-x',
+          (((clientX - box.left) / box.width - 0.5) * 10).toFixed(1) + 'px',
+        )
+        style.setProperty(
+          '--pull-y',
+          (((clientY - box.top) / box.height - 0.5) * 8).toFixed(1) + 'px',
+        )
+      }
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return
+      last = event
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    function leave() {
+      last = undefined
+      active.forEach(clear)
+      active = []
+      glow.current?.removeAttribute('data-on')
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(frame)
+      leave()
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return glow
 }

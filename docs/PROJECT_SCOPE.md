@@ -62,6 +62,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 - "Publish" calls a server function that checks the owner's session, then triggers the Vercel deploy hook.
 - Dark is the usual look. A switch on the website and in the phone app changes to light mode, and the choice is remembered.
 - Projects and Certifications can be shown as a list or a grid.
+- Motion is decorative. Everything stays readable without it, and it is off for visitors who ask their device for less motion.
 - Pictures can be cropped, zoomed, rotated, resized and filtered before upload, in `/admin` and in the phone app.
 - Saving a confirmed role or project adds its new skills to Skills. The day in its dates is optional.
 - A private Expo phone app in `mobile/` does the same work with the same login and rules, and previews the live site.

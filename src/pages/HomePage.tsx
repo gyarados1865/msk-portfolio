@@ -4,6 +4,8 @@ import { ExperienceEntry } from '../components/ExperienceEntry'
 import { Portrait } from '../components/Portrait'
 import { RouteMeta } from '../components/RouteMeta'
 import { SocialLinks } from '../components/SocialLinks'
+import { SkillStrip } from '../components/SkillStrip'
+import { Words } from '../components/Words'
 import { ProjectCard } from '../components/ProjectCard'
 import {
   certifications,
@@ -17,7 +19,8 @@ import { followPointer, resetPointer } from '../lib/motion'
 
 export function HomePage() {
   const publicProjects = published(projects).slice(0, 3)
-  const publicSkills = published(skills).slice(0, 6)
+  const allSkills = published(skills)
+  const publicSkills = allSkills.slice(0, 6)
   const recentExperience = published(experience).slice(0, 2)
   const recentCertifications = published(certifications)
     .sort((a, b) => b.completionDate.localeCompare(a.completionDate))
@@ -36,7 +39,7 @@ export function HomePage() {
         <div className="hero-copy">
           <p className="eyebrow">Portfolio</p>
           <h1>
-            {profile.name}
+            <Words text={profile.name} />
             <span className="accent-dot">.</span>
           </h1>
           {profile.verified && profile.headline && (
@@ -63,6 +66,9 @@ export function HomePage() {
         </div>
         <Portrait priority />
       </section>
+      {allSkills.length >= 8 && (
+        <SkillStrip names={[...new Set(allSkills.map(({ name }) => name))]} />
+      )}
       {publicProjects.length > 0 && (
         <section className="page-container section-block">
           <p className="eyebrow">Selected work</p>
