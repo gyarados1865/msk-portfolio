@@ -20,6 +20,14 @@ This does not need the computer afterwards. It needs a free [Expo account](https
 2. `npx eas-cli@latest build --platform android --profile phone`
 3. Open the link it gives on the phone and install the APK.
 
+Or build it without a terminal, from the code on GitHub:
+
+1. Open the [builds page](https://expo.dev/accounts/sibtain65/projects/msk-portfolio-admin/builds) and press **Build from GitHub**.
+2. Choose `main`, Android and the `phone` profile.
+3. When it finishes, open the build on the phone and install it.
+
+These builds cannot see `.env.local`. They use the same three public settings from the project's `preview` environment on Expo, so change them in both places.
+
 An iPhone app outside Expo Go needs a paid Apple Developer account.
 
 ## Notes
