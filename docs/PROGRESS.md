@@ -39,6 +39,7 @@
 ## M5 — Implemented foundation, provider configuration pending
 
 - Added Supabase client, owner login shell, content visibility controls, migration, and protected Vercel publish endpoint.
+- Added the Storage RLS migration and a verified-only content export for Supabase backups.
 - Supabase project, owner UUID, storage policies, and deploy hook still need dashboard configuration.
 
 ## M6 — Checks complete locally; hosted audit pending

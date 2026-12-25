@@ -15,7 +15,7 @@
 3. After creating the owner Auth account, insert its UUID into `public.admin_owner` in the SQL editor: `insert into public.admin_owner (user_id) values ('OWNER-UUID');`.
 4. Add the project URL and anon key as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 5. Set the same UUID in `SUPABASE_OWNER_ID` on Vercel. The publish function uses the public Supabase URL and publishable key, verifies the bearer token, then checks that UUID.
-6. Configure Storage policies before enabling uploads. Never use a service-role key in browser variables.
+6. Run `supabase/migrations/20260101000001_storage.sql` for the `content-media` bucket and Storage RLS policies. Never use a service-role key in browser variables.
 
 ## Web3Forms
 
