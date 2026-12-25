@@ -175,7 +175,7 @@ export function ContactPage() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Message on WhatsApp <span aria-hidden="true">↗</span>
+                      Message on WhatsApp
                     </a>
                   )}
                   {links.map(([label, href]) => (
@@ -186,7 +186,7 @@ export function ContactPage() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {label} <span aria-hidden="true">↗</span>
+                      {label}
                     </a>
                   ))}
                 </div>
@@ -261,8 +261,7 @@ export function ContactPage() {
                 ? 'Sending…'
                 : accessKey
                   ? 'Send message'
-                  : 'Continue in Gmail'}{' '}
-              <span aria-hidden="true">↗</span>
+                  : 'Continue in Gmail'}
             </button>
             <div role="status">
               {draft && (

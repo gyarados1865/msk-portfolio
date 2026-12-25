@@ -102,3 +102,8 @@ Not done or not verified:
 - GitHub is connected to Vercel, and the deploy hook for Publish is stored.
 - Verified: 31 tests, lint, types, build and the live permission checks pass. All pages open by clicking on the live site. Mobile Lighthouse: contact 96/100/100/100, experience detail 97/100/100/100. No overflow at 360 px with sample records.
 - Not verified: Publish pressed by the signed-in owner, saving the new forms with the real owner login, a real PDF upload, message delivery, and a physical phone.
+
+## 2026-12-25 — Arrows, flash icon and contact links
+
+- Removed the arrow beside links and buttons. The footer login icon is now a flash.
+- Tests confirm each contact link appears in the footer and on the contact page once it is added at `/admin`, and stays hidden until then.

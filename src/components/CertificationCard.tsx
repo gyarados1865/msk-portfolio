@@ -39,7 +39,7 @@ export function CertificationCard({ cert }: { cert: Certification }) {
             target="_blank"
             rel="noreferrer"
           >
-            Verify credential <span aria-hidden="true">↗</span>
+            Verify credential
           </a>
         )}
       </div>

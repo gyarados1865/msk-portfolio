@@ -46,7 +46,7 @@ export function HomePage() {
           )}
           <div className="button-row">
             <Link className="button button-primary" to="/projects">
-              View my work <span>↗</span>
+              View my work
             </Link>
             <Link className="button button-quiet" to="/contact">
               Contact me
@@ -109,7 +109,7 @@ export function HomePage() {
           <div>
             <p className="eyebrow">Experience</p>
             <Link className="arrow-link" to="/experience">
-              See the full timeline <span aria-hidden="true">↗</span>
+              See the full timeline
             </Link>
           </div>
           <div className="timeline">
@@ -127,7 +127,7 @@ export function HomePage() {
             <CertificationCard cert={cert} key={cert.id} />
           ))}
           <Link className="arrow-link" to="/certifications">
-            All certifications <span aria-hidden="true">↗</span>
+            All certifications
           </Link>
         </section>
       )}
@@ -137,7 +137,7 @@ export function HomePage() {
           <h2>Let’s make the next useful thing.</h2>
         </div>
         <Link className="button button-dark" to="/contact">
-          Start a conversation ↗
+          Start a conversation
         </Link>
       </section>
     </>

@@ -62,7 +62,7 @@ export function ProjectDetail({ project }: { project: Project }) {
               target="_blank"
               rel="noreferrer"
             >
-              Open live site <span aria-hidden="true">↗</span>
+              Open live site
             </a>
           )}
           {project.githubUrl && (
@@ -72,7 +72,7 @@ export function ProjectDetail({ project }: { project: Project }) {
               target="_blank"
               rel="noreferrer"
             >
-              View on GitHub <span aria-hidden="true">↗</span>
+              View on GitHub
             </a>
           )}
         </div>

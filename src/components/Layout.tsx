@@ -84,10 +84,10 @@ export function Layout() {
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            strokeLinejoin="round"
             aria-hidden="true"
           >
-            <rect x="5" y="10" width="14" height="11" rx="2" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+            <path d="M13 2 4 14h7l-1 8 10-12h-7z" />
           </svg>
         </Link>
         <SocialLinks />

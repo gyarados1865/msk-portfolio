@@ -24,7 +24,7 @@ export function ProjectCard({ project }: { project: Project }) {
         ))}
       </div>
       <span className="arrow-link" aria-hidden="true">
-        View project <span>↗</span>
+        View project
       </span>
     </article>
   )
