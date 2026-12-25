@@ -2063,6 +2063,10 @@ main:focus {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.visitor-stats thead th,
+.visitor-stats td {
+  white-space: nowrap;
+}
 .visitor-stats thead th {
   color: var(--muted);
 }

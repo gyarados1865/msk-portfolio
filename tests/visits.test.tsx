@@ -110,7 +110,8 @@ it('shows totals and changes the period', async () => {
   expect((await screen.findByText('Page views')).nextSibling?.textContent).toBe(
     '35',
   )
+  expect(screen.getByText('About')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '7 days' }))
   expect(screen.getByText('Page views').nextSibling?.textContent).toBe('5')
-  expect(screen.queryByText('about')).toBeNull()
+  expect(screen.queryByText('About')).toBeNull()
 })
