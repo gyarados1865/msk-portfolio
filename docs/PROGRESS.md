@@ -107,3 +107,4 @@ Not done or not verified:
 
 - Removed the arrow beside links and buttons. The footer login icon is now a flash.
 - Tests confirm each contact link appears in the footer and on the contact page once it is added at `/admin`, and stays hidden until then.
+- The browser tab icon is now the MSK logo.
