@@ -5,8 +5,10 @@
   "build": {
     "phone": {
       "distribution": "internal",
+      "environment": "preview",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       }
     }
   }
