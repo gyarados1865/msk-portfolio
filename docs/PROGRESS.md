@@ -132,3 +132,19 @@ Not done or not verified:
 - The owner's photo is on the Contact page. The large "Credentials." heading is gone from the home page.
 - Verified: all public pages meet 4.5:1 text contrast in both modes and do not overflow at 360 px. The app's list, form and dialogs were viewed in light mode with sample data.
 - Not verified: the app's light mode on a physical phone.
+
+## 2026-12-25 — More interactive motion
+
+- Headings rise in word by word. Cards tilt under the mouse and buttons lean towards it.
+- Changing between light and dark spreads out from the button. Changing between list and grid glides the cards.
+- Skill names move across the home page in one looping line, which pauses under the mouse.
+- While scrolling, the timeline line draws itself and the contact banner widens.
+- Verified in Chrome at 1280 px and 360 px and with reduced motion: no errors, no sideways overflow and nothing left hidden. Scrolling the home page held 60 frames a second on the development computer.
+- Not verified: Safari, Firefox and a physical phone.
+
+## 2026-12-25 — Visitor numbers in the admin
+
+- Added `site_visits` and `count_visit` to the live database, and a Visitors section to the website admin.
+- Devices the owner has signed in on, the phone app's preview, `/admin` and local copies are not counted.
+- Verified: all 31 live security checks pass, and the section was viewed with sample numbers at 1280 px and 360 px.
+- Not verified: the section with the real owner login.

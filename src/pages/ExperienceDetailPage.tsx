@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { ImagePreview } from '../components/ImagePreview'
+import { Words } from '../components/Words'
 import { RouteMeta } from '../components/RouteMeta'
 import { experience } from '../data/public'
 import { formatPeriod } from '../lib/dates'
@@ -53,7 +54,9 @@ export function ExperienceDetail({ item }: { item: Experience }) {
         />
       )}
       <p className="eyebrow">{item.organization}</p>
-      <h1>{item.role}</h1>
+      <h1>
+        <Words text={item.role} />
+      </h1>
       <div className="detail-grid">
         <div>
           {photos.length > 0 && (

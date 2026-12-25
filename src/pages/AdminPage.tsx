@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ContentEditor } from '../components/ContentEditor'
+import { VisitorStats } from '../components/VisitorStats'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { kinds, mediaPaths, rowState, rowTitle } from '../lib/editor'
 import { builtAt, requestPublish, waitForBuild } from '../lib/publish'
+import { markOwnerDevice } from '../lib/visits'
 import type { Kind, Row } from '../lib/rows'
 import {
   openedFromPasswordEmail,
@@ -68,6 +70,7 @@ export default function AdminPage() {
           }
           setRows(data as Row[])
           setOwner(true)
+          markOwnerDevice()
           setStatus('')
         }, 0)
       },
@@ -314,6 +317,7 @@ export default function AdminPage() {
           <p className="muted">
             Changes appear on the website after you publish.
           </p>
+          {supabase && <VisitorStats client={supabase} />}
           {kinds.map(({ value, label, add, single }) => (
             <section key={value} aria-label={label}>
               <div className="admin-section">

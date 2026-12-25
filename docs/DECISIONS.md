@@ -24,3 +24,4 @@
 - The web admin and the phone app share one picture editor written without a framework. The app shows it in a web view with no network access, from a generated script that a test keeps current.
 - Skills from unconfirmed drafts are not added to Skills, because that page is public. Skills the site does not recognise go under Tools.
 - Colours are named values in `src/styles.css` and `mobile/src/theme.tsx`. Lime is used for fills in both modes, but light mode uses a dark green for text so it stays readable. `public/theme.js` is a separate file because the security policy blocks inline scripts.
+- Visits are counted in the portfolio's own Supabase project (`site_visits`). Reading Vercel's analytics in the admin would need a Vercel account token stored on the server. Visitors can only add through `count_visit`, which ignores unknown pages. Anyone could still call it repeatedly, so the numbers are a guide, not proof.

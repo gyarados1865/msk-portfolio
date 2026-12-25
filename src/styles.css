@@ -1387,11 +1387,6 @@ main:focus {
   [data-waiting] {
     opacity: 0;
   }
-  .project-card:hover,
-  .entry:hover,
-  .skill-card:hover {
-    transform: translateY(-6px);
-  }
   .project-card:hover .card-image img,
   .image-preview:hover img {
     transform: scale(1.05);
@@ -1405,7 +1400,7 @@ main:focus {
   .button:active {
     transform: scale(0.97);
   }
-  .hero-copy > * {
+  .hero-copy > :not(h1) {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   .hero-copy > :nth-child(n + 3) {
@@ -1455,7 +1450,7 @@ main:focus {
     animation: ring 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
     transition: transform 0.6s ease-out;
   }
-  .section-heading > * {
+  .section-heading > :not(h1) {
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .primary-nav a.active::after {
@@ -1698,4 +1693,359 @@ main:focus {
   color: var(--accent-text);
   font-size: 0.7rem;
   line-height: normal;
+}
+
+/* Interactive motion */
+.word,
+.word > span {
+  display: inline-block;
+}
+.skill-strip {
+  padding: 1.6rem 0;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  /* Soft edges, so names do not end abruptly. */
+  mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent);
+}
+.skill-strip div {
+  display: flex;
+  width: max-content;
+}
+.skill-strip p {
+  display: flex;
+  margin: 0;
+}
+.skill-strip span {
+  margin-right: 2.4rem;
+  color: var(--soft);
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.skill-strip span:nth-child(3n + 1) {
+  color: var(--accent-text);
+}
+.timeline {
+  position: relative;
+}
+.spreading::view-transition-old(root),
+.spreading::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill-strip div {
+    animation: slide linear infinite;
+  }
+  .skill-strip:hover div {
+    animation-play-state: paused;
+  }
+  .word {
+    /* Hides a word until it rises, without cutting off its tall letters. */
+    clip-path: inset(-0.12em -0.2em -0.2em);
+  }
+  .word > span {
+    animation: word 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--word) * 70ms);
+  }
+  .project-card,
+  .skill-card,
+  .cert-card,
+  .timeline .entry {
+    transition:
+      transform 0.25s ease-out,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .project-card:hover,
+  .skill-card:hover,
+  .cert-card:hover,
+  .timeline .entry:hover {
+    transform: perspective(900px) translateY(-6px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg));
+  }
+  .project-card:active,
+  .cert-card:active,
+  .timeline .entry:active {
+    transform: scale(0.985);
+  }
+  .button {
+    position: relative;
+    overflow: hidden;
+    translate: var(--pull-x, 0) var(--pull-y, 0);
+    transition:
+      translate 0.25s ease-out,
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  /* A band of light crosses a button once when it is pointed at. */
+  .button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.45),
+      transparent 65%
+    );
+    transform: translateX(-110%);
+  }
+  .button-quiet::after,
+  .button-dark::after {
+    opacity: 0.35;
+  }
+  .button:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.6s ease-out;
+  }
+  .button-quiet:hover {
+    border-color: var(--accent-line);
+  }
+  .primary-nav a:not(.active)::after {
+    content: '';
+    display: block;
+    height: 2px;
+    margin-top: 5px;
+    background: var(--accent-line);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s ease;
+  }
+  .primary-nav a:not(.active):hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .brand span {
+    display: inline-block;
+  }
+  .brand:hover span {
+    animation: hop 0.5s ease-out;
+  }
+  .theme-toggle svg {
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .theme-toggle:hover svg {
+    transform: rotate(40deg) scale(1.1);
+  }
+  .view-switch button,
+  .owner-login {
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease,
+      background-color 0.25s ease;
+  }
+  .view-switch button:hover,
+  .owner-login:hover {
+    transform: scale(1.1);
+  }
+  .skill-cloud span,
+  .tag-list span,
+  .social-links a {
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .skill-cloud span:hover {
+    color: var(--accent-text);
+    border-color: var(--accent-text);
+    transform: translateY(-3px);
+  }
+  .social-links a {
+    display: inline-block;
+  }
+  .social-links a:hover {
+    transform: translateY(-3px);
+  }
+  .skill-row span {
+    transition:
+      transform 0.25s ease,
+      color 0.25s ease;
+  }
+  .skill-row:hover span {
+    color: var(--accent-text);
+    transform: translateX(8px);
+  }
+  .question label span {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .question:focus-within label span {
+    transform: scale(1.35);
+  }
+  @supports (animation-timeline: view()) {
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -1px;
+      width: 2px;
+      background: var(--accent-text);
+      transform-origin: top;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% exit 10%;
+    }
+    .cta-band {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes word {
+  from {
+    transform: translateY(115%) rotate(4deg);
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-0.35em);
+  }
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes widen {
+  from {
+    clip-path: inset(0 9% round 28px);
+  }
+  to {
+    clip-path: inset(0 0 round 0);
+  }
+}
+.cta-band {
+  padding-inline: clamp(1.4rem, 4vw, 3.5rem);
+}
+
+/* Visitor numbers in the admin */
+.visitor-stats {
+  display: grid;
+  gap: 1rem;
+  padding: 1.3rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.visitor-stats .admin-section {
+  margin-top: 0;
+}
+.visitor-stats h2,
+.visitor-stats p {
+  margin: 0;
+}
+.period {
+  display: flex;
+  gap: 0.5rem;
+}
+.period button {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  color: var(--soft);
+  background: none;
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+.period button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+.visit-totals {
+  display: flex;
+  gap: 3rem;
+  margin: 0.5rem 0;
+}
+.visit-totals dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.visit-totals dd {
+  margin: 0;
+  font-size: 2.6rem;
+  letter-spacing: -0.04em;
+}
+.chart-note,
+.chart-ends {
+  color: var(--soft);
+  font-size: 0.85rem;
+}
+.visit-chart {
+  display: flex;
+  height: 150px;
+  border-bottom: 1px solid var(--line-strong);
+}
+/* The whole column can be pointed at, not only its bar. */
+.visit-chart div {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+}
+.visit-chart span {
+  width: 100%;
+  max-width: 24px;
+  background: var(--accent-text);
+  border-radius: 4px 4px 0 0;
+}
+.visit-chart div[data-pointed] {
+  background: var(--line);
+}
+.chart-ends {
+  display: flex;
+  justify-content: space-between;
+}
+.visit-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 3rem;
+  align-items: start;
+}
+.visitor-stats table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.visitor-stats :is(th, td) {
+  padding: 0.55rem 0;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.visitor-stats :is(th, td):not(:first-child) {
+  padding-left: 1rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.visitor-stats thead th,
+.visitor-stats td {
+  white-space: nowrap;
+}
+.visitor-stats thead th {
+  color: var(--muted);
+}
+.visitor-stats summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .visit-lists {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,3 +1,5 @@
+import { Words } from './Words'
+
 export function SectionHeading({
   eyebrow,
   title,
@@ -10,7 +12,9 @@ export function SectionHeading({
   return (
     <div className="section-heading">
       <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
+      <h1>
+        <Words text={title} />
+      </h1>
       {intro && <p className="lede">{intro}</p>}
     </div>
   )

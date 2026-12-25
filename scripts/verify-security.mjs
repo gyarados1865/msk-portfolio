@@ -119,6 +119,29 @@ try {
         (await client.from('admin_owner').insert({ user_id: other.id })).error,
       ),
     )
+    const visits = () => client.from('site_visits')
+    const read = await visits().select()
+    check(
+      `${name} cannot read visitor numbers`,
+      Boolean(read.error) || read.data.length === 0,
+    )
+    check(
+      `${name} cannot write visitor numbers`,
+      Boolean(
+        (
+          await visits().insert({
+            day: '2000-01-01',
+            path: '/',
+            source: run,
+          })
+        ).error,
+      ),
+    )
+    const made = await client.rpc('count_visit', { page: `/${run}` })
+    const counted = must(
+      await admin.from('site_visits').select('path').eq('path', `/${run}`),
+    )
+    check(`${name} cannot count a made-up page`, !made.error && !counted.length)
     const bucket = client.storage.from('content-media')
     const attack = `${run}/attack.png`
     files.push(attack)
@@ -134,6 +157,29 @@ try {
       kept.some((file) => file.name === 'owner.png'),
     )
   }
+
+  const livePage = `/projects/${run}-live`
+  for (const source of ['Google', run])
+    must(
+      await anon.rpc('count_visit', {
+        page: livePage,
+        came_from: source,
+        new_visitor: true,
+      }),
+    )
+  const counts = must(
+    await owner.client
+      .from('site_visits')
+      .select('source,views,visitors')
+      .eq('path', livePage)
+      .order('source'),
+  )
+  check(
+    'visits are counted and the owner can read them',
+    counts.map((item) => Object.values(item).join()).join(' ') ===
+      'Google,1,1 Other,1,1',
+    ' ' + JSON.stringify(counts),
+  )
 
   const signup = await anon.auth.signUp({
     email: `${run}-signup@example.com`,
@@ -158,6 +204,7 @@ try {
   check('owner can delete an image', cleared.data?.length === 1)
 } finally {
   // Every name includes this run's random id, so nothing else can match.
+  await admin.from('site_visits').delete().like('path', `/projects/${run}-%`)
   await admin.from('content_items').delete().like('slug', `${run}-%`)
   if (files.length) await admin.storage.from('content-media').remove(files)
   for (const id of users) {
