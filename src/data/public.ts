@@ -1,5 +1,6 @@
 import type {
   Certification,
+  Contact,
   Experience,
   Profile,
   Project,
@@ -12,12 +13,19 @@ export type Snapshot = {
   projects: Project[]
   certifications: Certification[]
   experience: Experience[]
+  contact: Contact | null
 }
 
 // Only the sanitized snapshot is embedded in browser and server builds.
 declare const __PORTFOLIO__: Snapshot
-export const { profile, skills, projects, certifications, experience } =
-  __PORTFOLIO__
+export const {
+  profile,
+  skills,
+  projects,
+  certifications,
+  experience,
+  contact,
+} = __PORTFOLIO__
 
 export function published<T extends { verified: boolean }>(items: T[]): T[] {
   return items.filter((item) => item.verified === true)

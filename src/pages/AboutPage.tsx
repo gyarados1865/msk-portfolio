@@ -25,7 +25,7 @@ export function AboutPage() {
       {profile.verified ? (
         <div className="about-grid">
           <div>
-            {profile.bio && <p>{profile.bio}</p>}
+            {profile.bio && <p className="bio">{profile.bio}</p>}
             <div className="button-row">
               <Link className="button button-primary" to="/contact">
                 Get in touch
@@ -33,7 +33,7 @@ export function AboutPage() {
               {profile.cvUrl && (
                 <a
                   className="button button-quiet"
-                  href={profile.cvUrl}
+                  href={`${profile.cvUrl}?download=Muhammad-Sibtain-Khan-CV.pdf`}
                   download
                 >
                   Download CV

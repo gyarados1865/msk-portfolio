@@ -68,6 +68,7 @@ select {
 .site-shell {
   min-height: 100vh;
   overflow: hidden;
+  overflow: clip;
 }
 .site-header,
 .site-footer,
@@ -936,6 +937,301 @@ main:focus {
   margin-top: 1.3rem;
 }
 
+/* Clickable cards: the title link covers the whole card. */
+.entry,
+.project-card {
+  position: relative;
+}
+.entry h2 a::after,
+.project-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.timeline .entry {
+  display: flex;
+  gap: 1.3rem;
+  align-items: flex-start;
+  border: 1px solid #2a3030;
+  background: #111518;
+  padding: 1.3rem;
+  margin-bottom: 1.3rem;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease;
+}
+.entry:hover {
+  border-color: #6f8a3a;
+}
+.entry-body {
+  flex: 1;
+  min-width: 0;
+}
+.entry h2 {
+  margin: 0.4rem 0;
+}
+.entry .entry-logo {
+  margin: 0;
+}
+.entry-picture {
+  width: 220px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.project-detail section h2:first-child,
+.project-detail aside > .detail-list:first-child {
+  margin-top: 0;
+}
+.project-detail section + section {
+  margin-top: 2rem;
+}
+.detail-list + h2 {
+  margin-top: 2rem;
+}
+.bio {
+  white-space: pre-line;
+}
+.site-footer {
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.site-footer .social-links {
+  margin: 0;
+  color: #a8b0ac;
+  font-size: 0.85rem;
+}
+.social-links a:hover {
+  color: #d6ff5f;
+}
+
+.project-detail .detail-grid {
+  margin-top: 2.5rem;
+}
+
+@media (max-width: 800px) {
+  .cta-band {
+    padding-left: 1.3rem;
+    padding-right: 1.3rem;
+  }
+}
+
+/* Detail pages show whole pictures, such as certificates. */
+.project-detail .image-preview img {
+  height: auto;
+  max-height: 70vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.project-detail .screenshot-grid {
+  align-items: start;
+}
+.project-detail aside > .detail-list:first-child {
+  border-top: 0;
+}
+
+/* Contact */
+.contact-facts {
+  margin-bottom: 1.5rem;
+  padding-left: 1.3rem;
+  border-left: 1px solid #566343;
+  line-height: 1.9;
+}
+.contact-facts a {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.contact-facts a:hover {
+  color: #d6ff5f;
+}
+.contact-facts p {
+  margin: 0;
+  color: #8c9690;
+}
+.contact-page .contact-form {
+  gap: 2rem;
+  padding: clamp(1.3rem, 4vw, 3rem);
+  border: 1px solid #2a3030;
+  background: #111518;
+}
+.contact-page .section-heading h1 {
+  font-size: clamp(2.8rem, 5vw, 4.8rem);
+}
+.question label {
+  display: block;
+  color: #f5f7f2;
+  font-size: 1.25rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.question label span {
+  margin-right: 0.9rem;
+  color: #d6ff5f;
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+.question label small {
+  color: #8c9690;
+  font-size: 0.75rem;
+}
+.contact-form .question input,
+.contact-form .question textarea {
+  padding: 0.7rem 0;
+  border: 0;
+  border-bottom: 1px solid #3a4140;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.contact-form .question input::placeholder,
+.contact-form .question textarea::placeholder {
+  color: #8c9690;
+}
+.contact-form .question input:focus,
+.contact-form .question textarea:focus {
+  border-color: #d6ff5f;
+  box-shadow: 0 1px 0 #d6ff5f;
+}
+.contact-form > .button {
+  justify-self: end;
+}
+.form-feedback a {
+  color: #d6ff5f;
+  text-decoration: underline;
+}
+
+/* Editor */
+.content-editor {
+  gap: 2rem;
+}
+.content-editor h3 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+.content-editor > p {
+  margin: -1.5rem 0 0;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.field-grid > * {
+  grid-column: 1 / -1;
+  align-content: start;
+}
+.field-grid > .half {
+  grid-column: span 1;
+}
+.content-editor .month-field {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+}
+.content-editor legend,
+.tag-field > label {
+  color: #8c9690;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.month-field legend {
+  margin-bottom: 0.4rem;
+}
+.month-field select {
+  min-width: 0;
+}
+.field-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tag-field {
+  display: grid;
+  gap: 0.6rem;
+}
+.tag-field .tag-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tag-field li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.7rem;
+  border: 1px solid #586b37;
+  color: #f5f7f2;
+  font-size: 0.85rem;
+}
+.tag-field li button {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #d6ff5f;
+  cursor: pointer;
+}
+.tag-entry {
+  display: flex;
+  gap: 0.6rem;
+}
+.tag-entry input {
+  min-width: 0;
+}
+.tag-entry .button {
+  flex: none;
+}
+.content-editor details {
+  border: 1px solid #2a3030;
+  padding: 1rem;
+}
+.content-editor summary {
+  color: #d6ff5f;
+  cursor: pointer;
+}
+.content-editor details[open] > summary {
+  margin-bottom: 1.2rem;
+}
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 1rem 0;
+  border-top: 1px solid #3a4140;
+  background: #0b0d10;
+}
+.save-bar .button-row,
+.save-bar p {
+  margin: 0.7rem 0 0;
+}
+.save-bar p:empty {
+  display: none;
+}
+.admin-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.admin-section h2 {
+  font-size: 1.3rem;
+}
+@media (max-width: 800px) {
+  .field-grid > .half {
+    grid-column: 1 / -1;
+  }
+  .entry {
+    flex-wrap: wrap;
+  }
+  .entry-body {
+    flex-basis: 60%;
+  }
+  .entry-picture {
+    width: 100%;
+  }
+}
+
 /* Motion. Everything here is decorative and off when motion is reduced. */
 .scroll-progress {
   display: none;
@@ -971,6 +1267,7 @@ main:focus {
     opacity: 0;
   }
   .project-card:hover,
+  .entry:hover,
   .skill-card:hover {
     transform: translateY(-6px);
   }
@@ -979,7 +1276,9 @@ main:focus {
     transform: scale(1.05);
   }
   .button:hover span,
-  .arrow-link:hover span {
+  .arrow-link:hover span,
+  .entry:hover .arrow-link span,
+  .project-card:hover .arrow-link span {
     transform: translate(3px, -3px);
   }
   .button:active {

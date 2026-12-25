@@ -22,7 +22,7 @@ await build({
     rollupOptions: { output: { entryFileNames: 'render.mjs' } },
   },
 })
-const { render, projects } = await import(
+const { render, projects, experience } = await import(
   pathToFileURL(join(serverDir, 'render.mjs')).href
 )
 const env = loadEnv('production', cwd(), [
@@ -76,6 +76,12 @@ for (const project of projects) {
     project.summary,
   ]
 }
+
+for (const item of experience)
+  routes['/experience/' + item.slug] = [
+    item.role + ' at ' + item.organization + ' — Muhammad Sibtain Khan',
+    item.role + ' at ' + item.organization + '.',
+  ]
 
 const urls = Object.keys(routes)
   .filter((route) => route !== '/admin')

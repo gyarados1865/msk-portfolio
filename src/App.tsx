@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { AboutPage } from './pages/AboutPage'
 import { CertificationsPage } from './pages/CertificationsPage'
 import { ContactPage } from './pages/ContactPage'
+import { ExperienceDetailPage } from './pages/ExperienceDetailPage'
 import { ExperiencePage } from './pages/ExperiencePage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:slug" element={<ProjectDetailPage />} />
         <Route path="/experience" element={<ExperiencePage />} />
+        <Route path="/experience/:slug" element={<ExperienceDetailPage />} />
         <Route path="/certifications" element={<CertificationsPage />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/contact" element={<ContactPage />} />

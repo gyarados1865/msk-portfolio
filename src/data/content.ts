@@ -197,6 +197,7 @@ export const projects: Project[] = [
 export const experience: Experience[] = [
   {
     id: 'decodelabs',
+    slug: 'decodelabs',
     organization: 'DecodeLabs',
     role: '',
     type: 'Industrial Training Program',

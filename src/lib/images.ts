@@ -34,3 +34,9 @@ export async function prepareImage(file: File): Promise<Blob> {
     throw new Error('this picture is too large. Try a smaller one.')
   return blob
 }
+
+export async function preparePdf(file: File): Promise<Blob> {
+  if (file.type !== 'application/pdf' || file.size > uploadLimit)
+    throw new Error('use a PDF up to 5 MB.')
+  return file
+}

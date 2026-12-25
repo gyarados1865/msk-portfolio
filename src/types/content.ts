@@ -15,6 +15,7 @@ export type Profile = Verification & {
   goals: string[]
   currentLearning: string[]
   cvUrl?: string
+  photo?: string
 }
 
 export type SkillCategory =
@@ -49,12 +50,25 @@ export type Project = Verification & {
   screenshots: string[]
   startDate?: string
   endDate?: string
+  contributors?: string[]
+  associatedWith?: string
   githubUrl?: string
   liveUrl?: string
 }
 
+export type Contact = {
+  email: string
+  whatsapp: string
+  linkedinUrl: string
+  githubUrl: string
+  instagramUrl: string
+  location: string
+  formKey: string
+}
+
 export type Experience = Verification & {
   id: string
+  slug: string
   organization: string
   role: string
   type: string
@@ -65,6 +79,8 @@ export type Experience = Verification & {
   achievements: string[]
   technologies: string[]
   logo?: string
+  locationType?: string
+  highlights?: string
   photos?: string[]
 }
 

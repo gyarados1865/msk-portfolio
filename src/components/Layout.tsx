@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SocialLinks } from './SocialLinks'
 import { usePageMotion } from '../lib/motion'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -89,6 +90,7 @@ export function Layout() {
             <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
           </svg>
         </Link>
+        <SocialLinks />
         <p className="footer-signoff">Muhammad Sibtain Khan</p>
       </footer>
     </div>

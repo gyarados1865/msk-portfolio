@@ -26,7 +26,7 @@ npm run build
 
 ## Content rules
 
-Profile and skills are typed in `src/data/content.ts`. Projects, certifications and experience are managed at `/admin` and loaded from Supabase when the site builds. Records stay hidden until they are confirmed and published. Items still needed are listed in `docs/OWNER_INPUTS.md`.
+All content is managed at `/admin` and loaded from Supabase when the site builds. Records stay hidden until they are confirmed and published. Items still needed are listed in `docs/OWNER_INPUTS.md`.
 
 ## Project documents
 
