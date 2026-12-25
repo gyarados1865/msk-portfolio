@@ -7,6 +7,7 @@ import {
   certifications,
   published,
 } from '../src/data/content'
+import { parseRow, type Row } from '../src/lib/rows'
 import type { Snapshot } from '../src/data/public'
 
 export function localSnapshot(): Snapshot {
@@ -33,106 +34,17 @@ export function localSnapshot(): Snapshot {
   }
 }
 
-type Row = {
-  id: string
-  slug: string
-  kind: string
-  payload: Record<string, unknown>
-  is_published: boolean
-}
-
 export function fromRows(rows: Row[]): Snapshot {
   const snapshot = localSnapshot()
   snapshot.projects = []
   snapshot.certifications = []
   snapshot.experience = []
   for (const row of rows) {
-    const data = row.payload
-    if (row.is_published !== true || data?.verified !== true) continue
-    function text(field: string, required = false) {
-      const value = data[field]
-      if (typeof value === 'string' && value.trim()) return value.trim()
-      if (required) throw new Error('Missing ' + field + ' for ' + row.slug)
-      return ''
-    }
-    function list(field: string) {
-      const values = data[field]
-      return Array.isArray(values)
-        ? values.filter((v): v is string => typeof v === 'string' && !!v.trim())
-        : []
-    }
-    function link(value: string) {
-      if (!value) return ''
-      const url = new URL(value)
-      if (url.protocol !== 'https:' || url.username || url.password)
-        throw new Error('Invalid public link for ' + row.slug)
-      return url.href
-    }
-    function choice<T extends string>(field: string, options: readonly T[]): T {
-      const value = options.find((v) => v === text(field))
-      if (!value) throw new Error('Invalid ' + field + ' for ' + row.slug)
-      return value
-    }
-    const base = { id: row.id, verified: true }
-    if (row.kind === 'project')
-      snapshot.projects.push({
-        ...base,
-        slug: row.slug,
-        name: text('name', true),
-        summary: text('summary', true),
-        category: choice('category', [
-          'Academic',
-          'Personal',
-          'Industrial Training',
-          'Final Year',
-        ] as const),
-        status: choice('status', [
-          'Completed',
-          'In progress',
-          'Archived',
-        ] as const),
-        overview: text('overview'),
-        problem: text('problem'),
-        solution: text('solution'),
-        features: list('features'),
-        stack: list('stack'),
-        contribution: text('contribution'),
-        screenshots: list('screenshots').map(link),
-        githubUrl: link(text('githubUrl')),
-        liveUrl: link(text('liveUrl')),
-      })
-    if (row.kind === 'experience')
-      snapshot.experience.push({
-        ...base,
-        organization: text('organization', true),
-        role: text('role', true),
-        type: text('type'),
-        location: text('location'),
-        startDate: text('startDate', true),
-        endDate: text('endDate'),
-        responsibilities: list('responsibilities'),
-        achievements: list('achievements'),
-        technologies: list('technologies'),
-      })
-    if (row.kind === 'certification')
-      snapshot.certifications.push({
-        ...base,
-        title: text('title', true),
-        issuer: choice('issuer', [
-          'Microsoft',
-          'Anthropic',
-          'Google',
-          'Other',
-        ] as const),
-        completionDate: text('completionDate', true),
-        expiry: text('expiry'),
-        certificateImage: link(text('certificateImage')),
-        badge: link(text('badge')),
-        credentialId: text('credentialId'),
-        verificationCode: text('verificationCode'),
-        verificationUrl: link(text('verificationUrl')),
-        skills: list('skills'),
-      })
+    if (row.is_published !== true || row.payload?.verified !== true) continue
+    const parsed = parseRow(row)
+    if (parsed.kind === 'project') snapshot.projects.push(parsed.item)
+    else if (parsed.kind === 'experience') snapshot.experience.push(parsed.item)
+    else snapshot.certifications.push(parsed.item)
   }
   return snapshot
 }

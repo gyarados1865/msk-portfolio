@@ -162,7 +162,7 @@ select {
   display: flex;
   gap: 1.5rem;
   margin-top: 2.5rem;
-  color: #68716d;
+  color: #8c9690;
   font-size: 0.82rem;
 }
 .hero-meta span + span::before {
@@ -413,7 +413,9 @@ select {
 .filter-bar select,
 .contact-form input,
 .contact-form textarea,
-.admin-form input {
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
   color: #f5f7f2;
   background: #111518;
   border: 1px solid #3a4140;
@@ -422,7 +424,9 @@ select {
 }
 .contact-form input,
 .contact-form textarea,
-.admin-form input {
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
   width: 100%;
 }
 .contact-form textarea {
@@ -433,7 +437,7 @@ select {
 }
 .filter-bar input::placeholder,
 .contact-form input::placeholder {
-  color: #68716d;
+  color: #8c9690;
 }
 .about-grid,
 .contact-grid,
@@ -458,7 +462,7 @@ select {
   border-bottom: 1px solid #2a3030;
 }
 .detail-list span {
-  color: #68716d;
+  color: #8c9690;
   font-size: 0.75rem;
   text-transform: uppercase;
 }
@@ -538,7 +542,7 @@ select {
   border-bottom: 1px solid #292f2f;
 }
 .skill-row small {
-  color: #68716d;
+  color: #8c9690;
 }
 .not-found {
   min-height: 70vh;
@@ -567,10 +571,13 @@ select {
 .contact-grid {
   align-items: start;
 }
-.contact-links {
-  display: grid;
-  gap: 0.9rem;
-  margin-top: 2rem;
+.social-links {
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+  display: flex;
+  gap: 0.9rem 1.5rem;
+  margin: 2rem 0 0;
   color: #d6ff5f;
 }
 .contact-form,
@@ -624,7 +631,7 @@ select {
   gap: 0.3rem;
 }
 .admin-row small {
-  color: #68716d;
+  color: #8c9690;
 }
 .site-footer {
   padding: 2rem 0;
@@ -642,12 +649,169 @@ select {
   font-size: 0.78rem;
 }
 .owner-login {
-  color: #68716d;
+  color: #8c9690;
   font-size: 1.4rem;
   padding: 0.4rem;
 }
 .owner-login:hover {
   color: #d6ff5f;
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 3;
+  padding: 0.8rem 1rem;
+  color: #0b0d10;
+  background: #d6ff5f;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+main:focus {
+  outline: none;
+}
+.portrait-frame img {
+  width: auto;
+  height: auto;
+}
+.display-small + .card-grid,
+.display-small + .cert-card {
+  margin-top: 2rem;
+}
+.cert-card {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.cert-body {
+  flex: 1;
+  min-width: 0;
+}
+.cert-body p {
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.cert-badge {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.image-preview {
+  padding: 0;
+  border: 1px solid #2a3030;
+  background: #111518;
+  cursor: zoom-in;
+}
+.image-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.cert-card .image-preview {
+  flex: 0 0 180px;
+  max-width: 100%;
+}
+.screenshot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+.image-dialog {
+  max-width: min(1100px, 94vw);
+  max-height: 94vh;
+  margin: auto;
+  padding: 1rem;
+  color: #f5f7f2;
+  background: #111518;
+  border: 1px solid #3a4140;
+}
+.image-dialog::backdrop {
+  background: rgb(0 0 0 / 0.8);
+}
+.image-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  margin-top: 1rem;
+}
+.detail-grid,
+.project-detail > .button-row {
+  margin-bottom: 2rem;
+}
+.detail-grid p {
+  white-space: pre-line;
+}
+.detail-grid li,
+.detail-list li {
+  color: #a8b0ac;
+  line-height: 1.7;
+}
+.detail-grid ul,
+.detail-list ul {
+  list-style: disc;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.timeline ul {
+  list-style: disc;
+}
+.timeline h3 {
+  margin: 1rem 0 0.3rem;
+  font-size: 0.95rem;
+}
+.content-editor {
+  max-width: 720px;
+}
+.content-editor fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #3a4140;
+}
+.admin-form small {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-form .check-field {
+  display: flex;
+  align-items: center;
+  color: #f5f7f2;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-form .check-field input {
+  width: 1.2rem;
+  min-width: 0;
+  height: 1.2rem;
+  accent-color: #d6ff5f;
+}
+.admin-form > .text-button {
+  justify-self: start;
+}
+.media-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.media-row img {
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+  background: #0b0d10;
+}
+.admin-row {
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.admin-row .row-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.danger {
+  color: #ff9f9f;
 }
 @media (max-width: 800px) {
   .site-header,

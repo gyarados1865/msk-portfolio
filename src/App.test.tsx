@@ -45,7 +45,7 @@ describe('portfolio application', () => {
     )
     fireEvent.click(screen.getByRole('link', { name: /view my work/i }))
     expect(
-      screen.getByRole('heading', { name: /projects, when they are ready/i }),
+      screen.getByRole('heading', { name: 'Projects.' }),
     ).toBeInTheDocument()
   })
 

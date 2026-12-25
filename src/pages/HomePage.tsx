@@ -1,13 +1,25 @@
 import { Link } from 'react-router-dom'
-import { EmptyState } from '../components/EmptyState'
+import { CertificationCard } from '../components/CertificationCard'
 import { RouteMeta } from '../components/RouteMeta'
-import { SectionHeading } from '../components/SectionHeading'
-import { profile, projects, published, skills } from '../data/public'
+import { SocialLinks } from '../components/SocialLinks'
 import { ProjectCard } from '../components/ProjectCard'
+import {
+  certifications,
+  experience,
+  profile,
+  projects,
+  published,
+  skills,
+} from '../data/public'
+import { ExperienceEntry } from './ExperiencePage'
 
 export function HomePage() {
   const publicProjects = published(projects).slice(0, 3)
   const publicSkills = published(skills).slice(0, 6)
+  const recentExperience = published(experience).slice(0, 2)
+  const recentCertifications = published(certifications)
+    .sort((a, b) => b.completionDate.localeCompare(a.completionDate))
+    .slice(0, 3)
   return (
     <>
       <RouteMeta
@@ -35,6 +47,7 @@ export function HomePage() {
               Contact me
             </Link>
           </div>
+          <SocialLinks />
           {profile.verified && (profile.location || profile.education) && (
             <div className="hero-meta">
               {profile.location && <span>{profile.location}</span>}
@@ -45,49 +58,69 @@ export function HomePage() {
         <div className="portrait-frame">
           <div className="portrait-glow" />
           <img
-            src="/images/profile-cutout.png"
+            src="/images/profile-cutout-640.webp"
+            srcSet="/images/profile-cutout-400.webp 400w, /images/profile-cutout-640.webp 640w, /images/profile-cutout-900.webp 900w"
+            sizes="(max-width: 800px) 350px, 480px"
+            width="1183"
+            height="1330"
+            fetchPriority="high"
             alt="Portrait of Muhammad Sibtain Khan"
           />
         </div>
       </section>
-      <section className="page-container section-block">
-        <SectionHeading
-          eyebrow="Selected work"
-          title="Projects with a point of view."
-          intro="Verified projects will be featured here as their details are confirmed."
-        />
-        {publicProjects.length ? (
+      {publicProjects.length > 0 && (
+        <section className="page-container section-block">
+          <p className="eyebrow">Selected work</p>
+          <h2 className="display-small">Projects.</h2>
           <div className="card-grid">
             {publicProjects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
           </div>
-        ) : (
-          <EmptyState>
-            Project cards are ready; project details, links, and screenshots
-            still need owner verification.
-          </EmptyState>
-        )}
-      </section>
-      <section className="page-container section-block split-section">
-        <div>
-          <p className="eyebrow">Expertise</p>
-          <h2 className="display-small">
-            A growing toolkit for useful software.
-          </h2>
-        </div>
-        {publicSkills.length ? (
+        </section>
+      )}
+      {publicSkills.length > 0 && (
+        <section className="page-container section-block split-section">
+          <div>
+            <p className="eyebrow">Expertise</p>
+            <h2 className="display-small">
+              A growing toolkit for useful software.
+            </h2>
+          </div>
           <div className="skill-cloud">
             {publicSkills.map((skill) => (
               <span key={skill.id}>{skill.name}</span>
             ))}
           </div>
-        ) : (
-          <EmptyState>
-            Skills will appear once the owner confirms the public list.
-          </EmptyState>
-        )}
-      </section>
+        </section>
+      )}
+      {recentExperience.length > 0 && (
+        <section className="page-container section-block split-section">
+          <div>
+            <p className="eyebrow">Experience</p>
+            <Link className="arrow-link" to="/experience">
+              See the full timeline <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="timeline">
+            {recentExperience.map((item) => (
+              <ExperienceEntry item={item} key={item.id} summary />
+            ))}
+          </div>
+        </section>
+      )}
+      {recentCertifications.length > 0 && (
+        <section className="page-container section-block">
+          <p className="eyebrow">Recent certifications</p>
+          <h2 className="display-small">Credentials.</h2>
+          {recentCertifications.map((cert) => (
+            <CertificationCard cert={cert} key={cert.id} />
+          ))}
+          <Link className="arrow-link" to="/certifications">
+            All certifications <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+      )}
       <section className="cta-band page-container">
         <div>
           <p className="eyebrow">Have a project in mind?</p>

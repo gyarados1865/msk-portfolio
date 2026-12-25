@@ -18,11 +18,7 @@ export function SkillsPage() {
         title="Skills — Muhammad Sibtain Khan"
         description="Software development skills."
       />
-      <SectionHeading
-        eyebrow="Toolkit"
-        title="Tools I use to build."
-        intro="No percentage bars. Only skills the owner has approved for public display."
-      />
+      <SectionHeading eyebrow="Toolkit" title="Tools I use to build." />
       {Object.keys(groups).length ? (
         <div className="skill-grid">
           {Object.entries(groups).map(([category, items]) => (
@@ -38,8 +34,8 @@ export function SkillsPage() {
           ))}
         </div>
       ) : (
-        <EmptyState>
-          Skill categories and levels are waiting for owner verification.
+        <EmptyState title="Skills are coming soon">
+          They will be listed here once they are ready to share.
         </EmptyState>
       )}
     </div>

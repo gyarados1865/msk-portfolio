@@ -20,14 +20,21 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
   const deployHook = process.env.VERCEL_DEPLOY_HOOK_URL
   if (!supabaseUrl || !supabaseAnonKey || !deployHook)
     return res.status(503).json({ error: 'Publish service is not configured' })
-  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
-    headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${token}` },
+  // The database holds the only owner record. It also validates the token.
+  const ownerResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/is_owner`, {
+    method: 'POST',
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: '{}',
   })
-  if (!userResponse.ok)
+  if (ownerResponse.status === 401)
     return res.status(401).json({ error: 'Owner session is invalid' })
-  const ownerId = process.env.SUPABASE_OWNER_ID
-  const user = (await userResponse.json()) as { id?: string }
-  if (!ownerId || user.id !== ownerId)
+  if (!ownerResponse.ok)
+    return res.status(502).json({ error: 'Could not check owner access' })
+  if ((await ownerResponse.json()) !== true)
     return res.status(403).json({ error: 'Owner access required' })
   const deployResponse = await fetch(deployHook, { method: 'POST' })
   if (!deployResponse.ok)

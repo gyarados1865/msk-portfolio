@@ -92,6 +92,16 @@ await writeFile(
     origin +
     '/sitemap.xml\n',
 )
+// Vercel serves this file with a real 404 status for unknown addresses.
+await writeFile(
+  join(root, '404.html'),
+  shell
+    .replace(/<title>.*?<\/title>/, '<title>Page not found</title>')
+    .replace(
+      '</head>',
+      '<meta name="robots" content="noindex,nofollow" /></head>',
+    ),
+)
 for (const [route, [title, description]] of Object.entries(routes)) {
   const outputPath =
     route === '/'
@@ -109,7 +119,7 @@ for (const [route, [title, description]] of Object.entries(routes)) {
     '<meta property="og:url" content="' + url + '" />',
     '<meta property="og:image" content="' +
       origin +
-      '/images/profile-cutout.png" />',
+      '/images/social-preview.jpg" />',
     '<link rel="canonical" href="' + url + '" />',
     route === '/admin'
       ? '<meta name="robots" content="noindex,nofollow" />'
@@ -123,7 +133,11 @@ for (const [route, [title, description]] of Object.entries(routes)) {
     .replace('</head>', () => tags.join('\n') + '</head>')
     .replace(
       '<div id="root"></div>',
-      () => '<div id="root">' + render(route) + '</div>',
+      () =>
+        // The owner editor only runs in the browser.
+        '<div id="root">' +
+        (route === '/admin' ? '' : render(route)) +
+        '</div>',
     )
   await mkdir(dirname(outputPath), { recursive: true })
   await writeFile(outputPath, html)

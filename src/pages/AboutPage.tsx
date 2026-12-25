@@ -5,40 +5,66 @@ import { SectionHeading } from '../components/SectionHeading'
 import { profile } from '../data/public'
 
 export function AboutPage() {
+  const facts = [
+    ['Education', profile.education],
+    ['Semester', profile.semester],
+    ['Location', profile.location],
+  ].filter(([, value]) => value)
+  const topics: [string, string[]][] = [
+    ['Interests', profile.interests],
+    ['Goals', profile.goals],
+    ['Currently learning', profile.currentLearning],
+  ]
   return (
     <div className="page-container page-top">
       <RouteMeta
         title="About — Muhammad Sibtain Khan"
         description="About Muhammad Sibtain Khan."
       />
-      <SectionHeading
-        eyebrow="About"
-        title="The person behind the work."
-        intro="A concise, owner-verified profile will live here."
-      />
+      <SectionHeading eyebrow="About" title="The person behind the work." />
       {profile.verified ? (
         <div className="about-grid">
           <div>
-            <p>{profile.bio}</p>
-            <Link className="button button-primary" to="/contact">
-              Get in touch
-            </Link>
+            {profile.bio && <p>{profile.bio}</p>}
+            <div className="button-row">
+              <Link className="button button-primary" to="/contact">
+                Get in touch
+              </Link>
+              {profile.cvUrl && (
+                <a
+                  className="button button-quiet"
+                  href={profile.cvUrl}
+                  download
+                >
+                  Download CV
+                </a>
+              )}
+            </div>
           </div>
           <div className="detail-list">
-            <div>
-              <span>Education</span>
-              <strong>{profile.education}</strong>
-            </div>
-            <div>
-              <span>Location</span>
-              <strong>{profile.location}</strong>
-            </div>
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+              </div>
+            ))}
+            {topics
+              .filter(([, items]) => items.length)
+              .map(([label, items]) => (
+                <div key={label}>
+                  <span>{label}</span>
+                  <ul>
+                    {items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
           </div>
         </div>
       ) : (
-        <EmptyState>
-          Bio, education details, interests, goals, current learning, and the
-          public CV are waiting for owner verification.
+        <EmptyState title="More about me is coming soon">
+          In the meantime, get in touch through the contact page.
         </EmptyState>
       )}
     </div>

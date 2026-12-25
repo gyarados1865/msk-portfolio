@@ -2,6 +2,7 @@ import { EmptyState } from '../components/EmptyState'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { experience, published } from '../data/public'
+import type { Experience } from '../types/content'
 
 export function ExperiencePage() {
   const items = published(experience)
@@ -14,27 +15,11 @@ export function ExperiencePage() {
       <SectionHeading
         eyebrow="Experience"
         title="Where the work has happened."
-        intro="A verified timeline will be added here."
       />
       {items.length ? (
         <div className="timeline">
           {items.map((item) => (
-            <article key={item.id}>
-              <p className="eyebrow">
-                {item.startDate} — {item.endDate || 'Present'}
-              </p>
-              <h2>
-                {item.role} · {item.organization}
-              </h2>
-              <p>
-                {item.location} · {item.type}
-              </p>
-              <ul>
-                {item.responsibilities.map((responsibility) => (
-                  <li key={responsibility}>{responsibility}</li>
-                ))}
-              </ul>
-            </article>
+            <ExperienceEntry item={item} key={item.id} />
           ))}
         </div>
       ) : (
@@ -43,5 +28,53 @@ export function ExperiencePage() {
         </EmptyState>
       )}
     </div>
+  )
+}
+
+function Points({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null
+  return (
+    <>
+      <h3>{title}</h3>
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+export function ExperienceEntry({
+  item,
+  summary = false,
+}: {
+  item: Experience
+  summary?: boolean
+}) {
+  const place = [item.location, item.type].filter(Boolean).join(' · ')
+  return (
+    <article>
+      <p className="eyebrow">
+        {item.startDate} — {item.endDate || 'Present'}
+      </p>
+      <h2>
+        {item.role} · {item.organization}
+      </h2>
+      {place && <p>{place}</p>}
+      {!summary && (
+        <>
+          <Points title="Responsibilities" items={item.responsibilities} />
+          <Points title="Achievements" items={item.achievements} />
+          {item.technologies.length > 0 && (
+            <div className="tag-list">
+              {item.technologies.map((name) => (
+                <span key={name}>{name}</span>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </article>
   )
 }

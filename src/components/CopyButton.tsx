@@ -1,15 +1,28 @@
 import { useState } from 'react'
 
 export function CopyButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false)
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   async function copy() {
-    await navigator.clipboard.writeText(value)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
+    try {
+      await navigator.clipboard.writeText(value)
+      setState('copied')
+    } catch {
+      setState('failed')
+    }
+    window.setTimeout(() => setState('idle'), 1800)
   }
   return (
-    <button className="text-button" type="button" onClick={copy}>
-      {copied ? 'Copied' : 'Copy code'}
+    <button
+      className="text-button"
+      type="button"
+      onClick={copy}
+      aria-live="polite"
+    >
+      {state === 'copied'
+        ? 'Copied'
+        : state === 'failed'
+          ? 'Copy failed'
+          : 'Copy code'}
     </button>
   )
 }
