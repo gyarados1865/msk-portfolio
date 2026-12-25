@@ -82,6 +82,7 @@ describe('portfolio application', () => {
 
   it('groups certifications by issuer', () => {
     const item = {
+      slug: 'fixture',
       id: 'one',
       title: 'One',
       issuer: 'Google' as const,

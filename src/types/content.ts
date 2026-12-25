@@ -86,6 +86,7 @@ export type Experience = Verification & {
 
 export type Certification = Verification & {
   id: string
+  slug: string
   title: string
   issuer: 'Microsoft' | 'Anthropic' | 'Google' | 'Other'
   completionDate: string

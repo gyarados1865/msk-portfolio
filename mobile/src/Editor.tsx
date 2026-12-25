@@ -1,0 +1,264 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { useEffect, useRef, useState } from 'react'
+import {
+  BackHandler,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native'
+import {
+  buildRecord,
+  groups,
+  kinds,
+  lines,
+  rowTitle,
+  slugify,
+  suggestionsFrom,
+  toForm,
+  unusedMedia,
+  type Field,
+} from '../../src/lib/editor'
+import type { Kind, Row } from '../../src/lib/rows'
+import { FieldInput } from './Fields'
+import { pick, removeMedia, upload } from './media'
+import { color, shared } from './theme'
+import { Button, Confirm, TextButton } from './ui'
+
+export function Editor({
+  client,
+  kind,
+  row,
+  rows,
+  onSaved,
+  onCancel,
+}: {
+  client: SupabaseClient
+  kind: Kind
+  row: Row | null
+  rows: Row[]
+  onSaved: (row: Row) => void
+  onCancel: () => void
+}) {
+  const details = kinds.find((item) => item.value === kind)!
+  const [values, setValues] = useState(() => toForm(kind, row?.payload ?? {}))
+  const [slug, setSlug] = useState(row?.slug ?? (details.single ? kind : ''))
+  const [verified, setVerified] = useState(row?.payload.verified === true)
+  const [uploads, setUploads] = useState<string[]>([])
+  const [more, setMore] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [changed, setChanged] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const suggestions = suggestionsFrom(rows)
+
+  function set(name: string, value: string) {
+    setChanged(true)
+    setValues((current) => ({ ...current, [name]: value }))
+  }
+  async function leave() {
+    setLeaving(false)
+    setBusy(true)
+    await removeMedia(client, uploads)
+    onCancel()
+  }
+  function askToLeave() {
+    if (busy) return
+    if (changed) setLeaving(true)
+    else void leave()
+  }
+  const back = useRef(askToLeave)
+  useEffect(() => {
+    back.current = askToLeave
+  })
+  useEffect(() => {
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      back.current()
+      return true
+    })
+    return () => listener.remove()
+  }, [])
+
+  async function addMedia(field: Field) {
+    setBusy(true)
+    try {
+      const files = await pick(field)
+      for (const file of files) {
+        setMessage('Uploading…')
+        const { path, url } = await upload(client, kind, file)
+        setUploads((current) => [...current, path])
+        setChanged(true)
+        setValues((current) => ({
+          ...current,
+          [field.name]:
+            field.type === 'images'
+              ? [...lines(current[field.name] ?? ''), url].join('\n')
+              : url,
+        }))
+      }
+      setMessage(files.length ? 'Added. Save to keep it.' : '')
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'This could not be added.',
+      )
+    }
+    setBusy(false)
+  }
+
+  async function save() {
+    let record: ReturnType<typeof buildRecord>
+    try {
+      record = buildRecord(kind, row, { values, slug, verified })
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Check the fields.')
+      return
+    }
+    setBusy(true)
+    setMessage('Saving…')
+    const table = client.from('content_items')
+    const { data, error } = await (
+      row ? table.update(record).eq('id', row.id) : table.insert(record)
+    )
+      .select('id,kind,slug,payload,is_published')
+      .single()
+    if (error) {
+      setBusy(false)
+      setMessage(
+        error.code === '23505'
+          ? 'Another record already uses this page address.'
+          : error.message,
+      )
+      return
+    }
+    await removeMedia(client, unusedMedia(kind, row, record.payload, uploads))
+    onSaved(data as Row)
+  }
+
+  const render = (field: Field) =>
+    field.unless && values[field.unless] ? null : (
+      <FieldInput
+        key={field.name}
+        field={field}
+        value={values[field.name] ?? ''}
+        busy={busy}
+        suggestions={field.suggest && suggestions[field.suggest]}
+        onChange={(value) => set(field.name, value)}
+        onAddMedia={() => addMedia(field)}
+      />
+    )
+  const main = groups[kind].filter((group) => !group.more)
+  const extra = groups[kind].filter((group) => group.more)
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.grow}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.form}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={shared.heading} accessibilityRole="header">
+          {row
+            ? `Edit ${rowTitle(row)}`
+            : details.add || `Set up ${details.label.toLowerCase()}`}
+        </Text>
+        <Text style={shared.note}>* Required before it can be shown.</Text>
+        {main.map((group, index) => (
+          <View key={index} style={styles.group}>
+            {group.title && (
+              <Text style={shared.subheading}>{group.title}</Text>
+            )}
+            {group.fields.map(render)}
+          </View>
+        ))}
+        {(extra.length > 0 || !details.single) && (
+          <TextButton
+            title={more ? 'Hide more options' : 'Show more options'}
+            onPress={() => setMore(!more)}
+          />
+        )}
+        {more &&
+          extra.map((group, index) => (
+            <View key={index} style={styles.group}>
+              {group.fields.map(render)}
+            </View>
+          ))}
+        {more && !details.single && (
+          <View>
+            <Text style={shared.label}>Page address</Text>
+            <TextInput
+              accessibilityLabel="Page address"
+              style={shared.input}
+              value={slug}
+              onChangeText={(next) => {
+                setChanged(true)
+                setSlug(next)
+              }}
+              placeholder={slugify(values[details.title] ?? '')}
+              placeholderTextColor={color.muted}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <Text style={shared.note}>
+              The last part of the link. Leave empty to use the name.
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+      <View style={styles.bar}>
+        <View style={styles.confirm}>
+          <Text style={[shared.body, styles.grow]}>
+            This is true and can be shown on my website
+          </Text>
+          <Switch
+            accessibilityLabel="This is true and can be shown on my website"
+            value={verified}
+            onValueChange={(on) => {
+              setChanged(true)
+              setVerified(on)
+            }}
+            trackColor={{ true: '#6f8a3a', false: '#3a4140' }}
+            thumbColor={verified ? color.accent : '#cfd4d0'}
+          />
+        </View>
+        {message !== '' && (
+          <Text style={shared.note} accessibilityLiveRegion="polite">
+            {message}
+          </Text>
+        )}
+        <View style={styles.buttons}>
+          <Button title="Save" kind="primary" disabled={busy} onPress={save} />
+          <Button title="Cancel" disabled={busy} onPress={askToLeave} />
+        </View>
+      </View>
+      {leaving && (
+        <Confirm
+          title="Discard your changes?"
+          message="Anything you changed here will be lost."
+          action="Discard"
+          onConfirm={leave}
+          onCancel={() => setLeaving(false)}
+        />
+      )}
+    </KeyboardAvoidingView>
+  )
+}
+
+const styles = StyleSheet.create({
+  grow: { flex: 1 },
+  form: { padding: 20, paddingBottom: 40, gap: 20 },
+  group: { gap: 18 },
+  bar: {
+    borderTopWidth: 1,
+    borderTopColor: '#3a4140',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  confirm: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  buttons: { flexDirection: 'row', gap: 10, marginTop: 10 },
+})

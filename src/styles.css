@@ -707,9 +707,12 @@ main:focus {
   aspect-ratio: 16 / 10;
   object-fit: cover;
 }
-.cert-card .image-preview {
-  flex: 0 0 180px;
+.cert-image {
+  flex: none;
+  width: 180px;
   max-width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
 }
 .screenshot-grid {
   display: grid;
@@ -930,19 +933,18 @@ main:focus {
 .timeline .eyebrow {
   color: #d6ff5f;
 }
-.cert-card .image-preview img {
-  object-fit: contain;
-}
 .timeline .screenshot-grid {
   margin-top: 1.3rem;
 }
 
 /* Clickable cards: the title link covers the whole card. */
 .entry,
+.cert-card,
 .project-card {
   position: relative;
 }
 .entry h2 a::after,
+.cert-card h3 a::after,
 .project-card h2 a::after {
   content: '';
   position: absolute;
@@ -1013,6 +1015,50 @@ main:focus {
     padding-left: 1.3rem;
     padding-right: 1.3rem;
   }
+}
+
+.cert-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-top: 1rem;
+}
+.cert-links a {
+  position: relative;
+  z-index: 1;
+}
+.about-grid .portrait-frame {
+  margin-bottom: 2.5rem;
+}
+.confirm-dialog {
+  width: min(440px, calc(100vw - 2rem));
+  margin: auto;
+  padding: 0;
+  color: #f5f7f2;
+  background: #111518;
+  border: 1px solid #3a4140;
+}
+.confirm-dialog > div {
+  padding: 1.6rem;
+}
+.confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 0.75);
+}
+.confirm-dialog h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+.confirm-dialog p {
+  margin: 0.8rem 0 0;
+  color: #a8b0ac;
+}
+.confirm-dialog .button-row {
+  justify-content: flex-end;
+}
+.button-danger {
+  color: #0b0d10;
+  background: #ff9c94;
 }
 
 /* Detail pages show whole pictures, such as certificates. */
@@ -1274,6 +1320,7 @@ main:focus {
     transform: scale(1.05);
   }
   .entry:hover .arrow-link,
+  .cert-card:hover span.arrow-link,
   .project-card:hover .arrow-link {
     text-decoration: underline;
     text-underline-offset: 0.3em;
@@ -1314,6 +1361,8 @@ main:focus {
   .primary-nav.is-open {
     animation: menu 0.22s ease-out;
   }
+  .confirm-dialog[open],
+  .confirm-dialog[open]::backdrop,
   .image-dialog[open],
   .image-dialog[open]::backdrop {
     animation: fade 0.25s ease-out;

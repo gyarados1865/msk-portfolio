@@ -22,7 +22,7 @@ await build({
     rollupOptions: { output: { entryFileNames: 'render.mjs' } },
   },
 })
-const { render, projects, experience } = await import(
+const { render, projects, experience, certifications } = await import(
   pathToFileURL(join(serverDir, 'render.mjs')).href
 )
 const env = loadEnv('production', cwd(), [
@@ -83,6 +83,12 @@ for (const item of experience)
     item.role + ' at ' + item.organization + '.',
   ]
 
+for (const cert of certifications)
+  routes['/certifications/' + cert.slug] = [
+    cert.title + ' — Muhammad Sibtain Khan',
+    cert.title + ', issued by ' + cert.issuer + '.',
+  ]
+
 const urls = Object.keys(routes)
   .filter((route) => route !== '/admin')
   .map((route) => '<url><loc>' + origin + route + '</loc></url>')
@@ -97,6 +103,11 @@ await writeFile(
   'User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ' +
     origin +
     '/sitemap.xml\n',
+)
+// Lets the owner editor and app see when a new version is live.
+await writeFile(
+  join(root, 'build.json'),
+  JSON.stringify({ builtAt: new Date().toISOString() }),
 )
 // Vercel serves this file with a real 404 status for unknown addresses.
 await writeFile(
