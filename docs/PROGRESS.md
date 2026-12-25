@@ -137,7 +137,8 @@ Not done or not verified:
 
 - Headings rise in word by word. Cards tilt under the mouse and buttons lean towards it.
 - Changing between light and dark spreads out from the button. Changing between list and grid glides the cards.
-- While scrolling, the home page's skill rows slide, the timeline line draws itself and the contact banner widens.
+- Skill names move across the home page in one looping line, which pauses under the mouse.
+- While scrolling, the timeline line draws itself and the contact banner widens.
 - Verified in Chrome at 1280 px and 360 px and with reduced motion: no errors, no sideways overflow and nothing left hidden. Scrolling the home page held 60 frames a second on the development computer.
 - Not verified: Safari, Firefox and a physical phone.
 

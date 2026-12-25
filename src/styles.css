@@ -1701,8 +1701,6 @@ main:focus {
   display: inline-block;
 }
 .skill-strip {
-  display: grid;
-  gap: 0.6rem;
   padding: 1.6rem 0;
   overflow: hidden;
   border-block: 1px solid var(--line);
@@ -1711,13 +1709,14 @@ main:focus {
 }
 .skill-strip div {
   display: flex;
-  gap: 2.4rem;
   width: max-content;
 }
-.skill-strip div + div {
-  margin-left: -9rem;
+.skill-strip p {
+  display: flex;
+  margin: 0;
 }
 .skill-strip span {
+  margin-right: 2.4rem;
   color: var(--soft);
   font-size: clamp(1.1rem, 2.2vw, 1.7rem);
   letter-spacing: -0.03em;
@@ -1739,6 +1738,12 @@ main:focus {
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .skill-strip div {
+    animation: slide linear infinite;
+  }
+  .skill-strip:hover div {
+    animation-play-state: paused;
+  }
   .word {
     /* Hides a word until it rises, without cutting off its tall letters. */
     clip-path: inset(-0.12em -0.2em -0.2em);
@@ -1876,13 +1881,6 @@ main:focus {
     transform: scale(1.35);
   }
   @supports (animation-timeline: view()) {
-    .skill-strip div {
-      animation: slide linear both;
-      animation-timeline: view();
-    }
-    .skill-strip div + div {
-      animation-direction: reverse;
-    }
     .timeline::before {
       content: '';
       position: absolute;
@@ -1915,7 +1913,7 @@ main:focus {
 }
 @keyframes slide {
   to {
-    transform: translateX(-22%);
+    transform: translateX(-50%);
   }
 }
 @keyframes draw {
