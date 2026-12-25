@@ -24,6 +24,10 @@ To set the owner, create the account under Authentication > Users, then run `ins
 
 Uploaded images are public to anyone who has their address, even while a record is hidden. Do not upload private material.
 
+## Phone app
+
+See [`mobile/README.md`](../mobile/README.md). The app is not part of the website: `.vercelignore` keeps it out of deployments.
+
 ## Web3Forms
 
 1. Confirm the current free-tier limits in the Web3Forms dashboard.

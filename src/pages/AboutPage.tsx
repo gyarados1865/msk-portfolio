@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { Portrait } from '../components/Portrait'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { profile } from '../data/public'
@@ -41,25 +42,28 @@ export function AboutPage() {
               )}
             </div>
           </div>
-          <div className="detail-list">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <strong>{value}</strong>
-              </div>
-            ))}
-            {topics
-              .filter(([, items]) => items.length)
-              .map(([label, items]) => (
+          <div>
+            <Portrait />
+            <div className="detail-list">
+              {facts.map(([label, value]) => (
                 <div key={label}>
                   <span>{label}</span>
-                  <ul>
-                    {items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <strong>{value}</strong>
                 </div>
               ))}
+              {topics
+                .filter(([, items]) => items.length)
+                .map(([label, items]) => (
+                  <div key={label}>
+                    <span>{label}</span>
+                    <ul>
+                      {items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
       ) : (

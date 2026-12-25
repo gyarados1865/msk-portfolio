@@ -2,19 +2,18 @@ import { useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { EditorField } from './EditorField'
 import {
-  fieldsOf,
-  findProblem,
+  buildRecord,
   groups,
   kinds,
   lines,
-  mediaPaths,
   slugify,
+  suggestionsFrom,
   toForm,
-  toPayload,
+  unusedMedia,
   type Field,
 } from '../lib/editor'
 import { imageTypes, prepareImage, preparePdf } from '../lib/images'
-import { parseRow, type Kind, type Row } from '../lib/rows'
+import type { Kind, Row } from '../lib/rows'
 
 const bucket = 'content-media'
 
@@ -96,24 +95,9 @@ export function ContentEditor({
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
-    const payload: Record<string, unknown> = {
-      ...row?.payload,
-      ...toPayload(kind, values),
-      verified,
-    }
-    // Confirming a draft shows it. A record hidden earlier stays hidden.
-    const shown = row?.payload.verified === true ? row.is_published : true
-    const record = {
-      kind,
-      slug: slug.trim() || slugify(values[titleField] ?? ''),
-      payload,
-      is_published: verified && shown,
-    }
+    let record: ReturnType<typeof buildRecord>
     try {
-      if (!record.slug) throw new Error('Add a name or a slug.')
-      const problem = findProblem(kind, values, verified)
-      if (problem) throw new Error(problem)
-      if (verified) parseRow({ id: row?.id ?? '', ...record })
+      record = buildRecord(kind, row, { values, slug, verified })
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Check the fields.')
       return
@@ -135,13 +119,7 @@ export function ContentEditor({
       )
       return
     }
-    const kept = mediaPaths(kind, payload)
-    const previous = row ? mediaPaths(kind, row.payload) : []
-    await removeMedia(
-      [...new Set([...previous, ...uploads])].filter(
-        (path) => !kept.includes(path),
-      ),
-    )
+    await removeMedia(unusedMedia(kind, row, record.payload, uploads))
     onSaved(data as Row)
   }
 
@@ -151,11 +129,7 @@ export function ContentEditor({
     onCancel()
   }
 
-  // Skills and organizations already used elsewhere are offered while typing.
-  const suggestions = {
-    skills: collect(rows, (field) => field.suggest === 'skills'),
-    organizations: collect(rows, (field) => field.name === 'organization'),
-  }
+  const suggestions = suggestionsFrom(rows)
   const render = (field: Field) =>
     field.unless && values[field.unless] ? null : (
       <EditorField
@@ -233,17 +207,4 @@ export function ContentEditor({
       </div>
     </form>
   )
-}
-
-function collect(rows: Row[], wanted: (field: Field) => boolean) {
-  const found = rows.flatMap((row) =>
-    groups[row.kind as Kind]
-      ? fieldsOf(row.kind as Kind)
-          .filter(wanted)
-          .flatMap(({ name }) => row.payload[name] ?? [])
-      : [],
-  )
-  return [
-    ...new Set(found.filter((item) => typeof item === 'string' && item)),
-  ].sort() as string[]
 }

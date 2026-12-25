@@ -60,6 +60,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 - Row Level Security on tables and Storage allows writes only from the owner's user ID. The icon and route are not security.
 - The secret/`service_role` key never reaches the browser.
 - "Publish" calls a server function that checks the owner's session, then triggers the Vercel deploy hook.
+- A private Expo phone app in `mobile/` does the same work with the same login and rules, and previews the live site.
 - Keep SQL migrations and a content export in the repo (free projects may pause and lack backups).
 
 **Contact form.**

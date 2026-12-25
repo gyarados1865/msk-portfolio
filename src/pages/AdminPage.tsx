@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ContentEditor } from '../components/ContentEditor'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
-import { kinds, mediaPaths } from '../lib/editor'
+import { kinds, mediaPaths, rowState, rowTitle } from '../lib/editor'
+import { builtAt, requestPublish, waitForBuild } from '../lib/publish'
 import type { Kind, Row } from '../lib/rows'
 import {
   openedFromPasswordEmail,
   supabase,
   supabaseConfigured,
 } from '../lib/supabase'
-
-function rowTitle(row: Row) {
-  const key = kinds.find((item) => item.value === row.kind)?.title ?? ''
-  const title = key && row.payload[key]
-  return typeof title === 'string' && title ? title : row.slug
-}
 
 export default function AdminPage() {
   const [email, setEmail] = useState('')
@@ -29,6 +25,8 @@ export default function AdminPage() {
     kind: Kind
     row: Row | null
   } | null>(null)
+  const [deleting, setDeleting] = useState<Row | null>(null)
+  const [publishing, setPublishing] = useState(false)
   const [status, setStatus] = useState('')
 
   useEffect(() => {
@@ -46,6 +44,7 @@ export default function AdminPage() {
         setOwner(false)
         setRows([])
         setEditing(null)
+        setDeleting(null)
         if (!nextSession) return
         setStatus('Checking access…')
         // Wait until the auth callback releases the Supabase session lock.
@@ -147,12 +146,8 @@ export default function AdminPage() {
   }
   async function remove(row: Row) {
     if (!supabase) return
-    if (
-      !window.confirm(
-        `Delete "${rowTitle(row)}" and its images? This cannot be undone.`,
-      )
-    )
-      return
+    setDeleting(null)
+    setStatus('Deleting…')
     const { error } = await supabase
       .from('content_items')
       .delete()
@@ -181,24 +176,23 @@ export default function AdminPage() {
   }
   async function publish() {
     if (!supabase) return
+    setPublishing(true)
     setStatus('Publishing…')
+    const site = window.location.origin
     const { data } = await supabase.auth.getSession()
+    const before = await builtAt(site)
     try {
-      const response = await fetch('/api/publish', {
-        method: 'POST',
-        headers: data.session
-          ? { Authorization: `Bearer ${data.session.access_token}` }
-          : {},
-      })
-      const result = await response.json()
+      await requestPublish(site, data.session?.access_token)
+      setStatus('Updating your website. This takes about a minute…')
       setStatus(
-        response.ok && result.ok === true
-          ? 'Rebuild requested. Changes appear once it finishes.'
-          : `Publishing failed: ${result.error ?? response.status}.`,
+        (await waitForBuild(site, before))
+          ? 'Your website is updated. Refresh it to see the changes.'
+          : 'This is taking longer than usual. Check the website in a few minutes.',
       )
-    } catch {
-      setStatus('Publish service unavailable.')
+    } catch (error) {
+      setStatus((error as Error).message)
     }
+    setPublishing(false)
   }
 
   return (
@@ -291,8 +285,22 @@ export default function AdminPage() {
         />
       ) : (
         <div className="admin-editor">
+          {deleting && (
+            <ConfirmDialog
+              title={`Delete ${rowTitle(deleting)}?`}
+              action="Delete"
+              onConfirm={() => remove(deleting)}
+              onCancel={() => setDeleting(null)}
+            >
+              This also deletes its images and cannot be undone.
+            </ConfirmDialog>
+          )}
           <div className="button-row">
-            <button className="button button-primary" onClick={publish}>
+            <button
+              className="button button-primary"
+              onClick={publish}
+              disabled={publishing}
+            >
               Publish
             </button>
             <button className="button button-quiet" onClick={signOut}>
@@ -321,16 +329,8 @@ export default function AdminPage() {
                 .map((row) => (
                   <div className="admin-row" key={row.id}>
                     <span>
-                      <strong>
-                        {single ? `${label} page` : rowTitle(row)}
-                      </strong>
-                      <small>
-                        {row.is_published
-                          ? 'Shown'
-                          : row.payload.verified === true
-                            ? 'Hidden'
-                            : 'Draft, not confirmed'}
-                      </small>
+                      <strong>{rowTitle(row)}</strong>
+                      <small>{rowState(row)}</small>
                     </span>
                     <span className="row-actions">
                       {(row.is_published || row.payload.verified === true) && (
@@ -352,7 +352,7 @@ export default function AdminPage() {
                       <button
                         className="text-button danger"
                         aria-label={`Delete ${rowTitle(row)}`}
-                        onClick={() => remove(row)}
+                        onClick={() => setDeleting(row)}
                       >
                         Delete
                       </button>

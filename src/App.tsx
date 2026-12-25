@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AboutPage } from './pages/AboutPage'
+import { CertificationDetailPage } from './pages/CertificationDetailPage'
 import { CertificationsPage } from './pages/CertificationsPage'
 import { ContactPage } from './pages/ContactPage'
 import { ExperienceDetailPage } from './pages/ExperienceDetailPage'
@@ -26,6 +27,10 @@ export function App() {
         <Route path="/experience" element={<ExperiencePage />} />
         <Route path="/experience/:slug" element={<ExperienceDetailPage />} />
         <Route path="/certifications" element={<CertificationsPage />} />
+        <Route
+          path="/certifications/:slug"
+          element={<CertificationDetailPage />}
+        />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route

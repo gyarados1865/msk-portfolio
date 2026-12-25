@@ -6,7 +6,9 @@ import {
   projectCategories,
   projectStatuses,
   skillFields,
+  parseRow,
   type Kind,
+  type Row,
 } from './rows'
 
 export type Field = {
@@ -136,9 +138,9 @@ export const groups: Record<Kind, Group[]> = {
       fields: [
         {
           name: 'photo',
-          label: 'Home page photo',
+          label: 'Your photo',
           type: 'image',
-          hint: 'Leave empty to keep the current portrait. A cut-out with a transparent background looks best.',
+          hint: 'Shown on the home and About pages. Leave empty to use the original portrait. A cut-out with a transparent background looks best.',
         },
         {
           name: 'cvUrl',
@@ -511,9 +513,14 @@ export function findProblem(
   )
   const partial = visible.find(
     ({ name, type }) =>
-      type === 'month' && values[name] && !toIsoDate(values[name]),
+      (type === 'month' || type === 'date') &&
+      values[name] &&
+      !toIsoDate(values[name]),
   )
-  if (partial) return `${partial.label}: choose both a month and a year.`
+  if (partial)
+    return partial.type === 'month'
+      ? `${partial.label}: choose both a month and a year.`
+      : `${partial.label}: choose a full date.`
   if (!confirmed) return ''
   const missing = visible.filter(
     ({ name, required, unless }) =>
@@ -522,6 +529,80 @@ export function findProblem(
   return missing.length
     ? 'Fill in: ' + missing.map((field) => field.label).join(', ') + '.'
     : ''
+}
+
+/** Checks the form and returns the record to save. Throws if it cannot be. */
+export function buildRecord(
+  kind: Kind,
+  row: Row | null,
+  form: { values: FormValues; slug: string; verified: boolean },
+) {
+  const { values, verified } = form
+  const { title } = kinds.find((item) => item.value === kind)!
+  // Confirming a draft shows it. A record hidden earlier stays hidden.
+  const shown = row?.payload.verified === true ? row.is_published : true
+  const record = {
+    kind,
+    slug: form.slug.trim() || slugify(values[title] ?? ''),
+    payload: {
+      ...row?.payload,
+      ...toPayload(kind, values),
+      verified,
+    } as Record<string, unknown>,
+    is_published: verified && shown,
+  }
+  if (!record.slug) throw new Error('Add a name or a slug.')
+  const problem = findProblem(kind, values, verified)
+  if (problem) throw new Error(problem)
+  if (verified) parseRow({ id: row?.id ?? '', ...record })
+  return record
+}
+
+/** Files that the saved record no longer uses. */
+export function unusedMedia(
+  kind: Kind,
+  row: Row | null,
+  payload: Record<string, unknown>,
+  uploads: string[],
+) {
+  const kept = mediaPaths(kind, payload)
+  const previous = row ? mediaPaths(kind, row.payload) : []
+  return [...new Set([...previous, ...uploads])].filter(
+    (path) => !kept.includes(path),
+  )
+}
+
+export function rowTitle(row: Row) {
+  const kind = kinds.find((item) => item.value === row.kind)
+  if (kind?.single) return `${kind.label} page`
+  const title = kind && row.payload[kind.title]
+  return typeof title === 'string' && title ? title : row.slug
+}
+
+export function rowState(row: Row) {
+  if (row.is_published) return 'Shown'
+  return row.payload.verified === true ? 'Hidden' : 'Draft, not confirmed'
+}
+
+/** Values already used elsewhere, offered while typing. */
+export function suggestionsFrom(rows: Row[]) {
+  const collect = (wanted: (field: Field) => boolean) =>
+    [
+      ...new Set(
+        rows
+          .filter((row) => row.kind in groups)
+          .flatMap((row) =>
+            fieldsOf(row.kind as Kind)
+              .filter(wanted)
+              .flatMap(({ name }) => row.payload[name] ?? []),
+          )
+          .filter((item): item is string => typeof item === 'string' && !!item),
+      ),
+    ].sort()
+  return {
+    skills: collect((field) => field.suggest === 'skills'),
+    organizations: collect((field) => field.name === 'organization'),
+  }
 }
 
 export function lines(value: string) {

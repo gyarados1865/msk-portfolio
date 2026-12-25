@@ -19,3 +19,5 @@
 - At the owner's request, about, skills and contact are edited at `/admin`. Each is a single record. Contact link environment variables were removed.
 - Confirming a draft also shows it. A confirmed record that was hidden stays hidden when edited.
 - The contact form falls back to a Gmail draft when no Web3Forms key is set, and never claims the message was sent.
+- The phone app imports its fields, validation and publish code from `src/lib`, so it cannot drift from the web admin. It holds only public keys; database rules still decide who can write.
+- Each build writes `build.json`, so the web admin and the app can tell when a publish is live.

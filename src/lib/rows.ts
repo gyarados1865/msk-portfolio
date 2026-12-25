@@ -162,6 +162,7 @@ export function parseRow(row: Row): ParsedRow {
       kind: 'certification',
       item: {
         ...base,
+        slug: row.slug,
         title: text('title', true),
         issuer: choice('issuer', issuers),
         completionDate,

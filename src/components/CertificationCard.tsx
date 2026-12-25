@@ -1,30 +1,27 @@
+import { Link } from 'react-router-dom'
 import { formatDay } from '../lib/dates'
 import type { Certification } from '../types/content'
-import { CopyButton } from './CopyButton'
-import { ImagePreview } from './ImagePreview'
 
+/** The whole card is clickable and opens the certificate's own page. */
 export function CertificationCard({ cert }: { cert: Certification }) {
   return (
     <article className="cert-card">
       {cert.certificateImage && (
-        <ImagePreview
+        <img
+          className="cert-image"
           src={cert.certificateImage}
-          alt={`${cert.title} certificate`}
+          alt=""
+          loading="lazy"
         />
       )}
       <div className="cert-body">
-        <h3>{cert.title}</h3>
+        <h3>
+          <Link to={`/certifications/${cert.slug}`}>{cert.title}</Link>
+        </h3>
         <p>
           {formatDay(cert.completionDate)}
           {cert.expiry ? ` · Expires ${formatDay(cert.expiry)}` : ''}
         </p>
-        {cert.credentialId && <p>Credential ID: {cert.credentialId}</p>}
-        {cert.verificationCode && (
-          <p>
-            Verification code: {cert.verificationCode}{' '}
-            <CopyButton value={cert.verificationCode} />
-          </p>
-        )}
         {cert.skills.length > 0 && (
           <div className="tag-list">
             {cert.skills.map((skill) => (
@@ -32,24 +29,24 @@ export function CertificationCard({ cert }: { cert: Certification }) {
             ))}
           </div>
         )}
-        {cert.verificationUrl && (
-          <a
-            className="arrow-link"
-            href={cert.verificationUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Verify credential
-          </a>
-        )}
+        <div className="cert-links">
+          <span className="arrow-link" aria-hidden="true">
+            View details
+          </span>
+          {cert.verificationUrl && (
+            <a
+              className="arrow-link"
+              href={cert.verificationUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Verify credential
+            </a>
+          )}
+        </div>
       </div>
       {cert.badge && (
-        <img
-          className="cert-badge"
-          src={cert.badge}
-          alt={`${cert.title} badge`}
-          loading="lazy"
-        />
+        <img className="cert-badge" src={cert.badge} alt="" loading="lazy" />
       )}
     </article>
   )

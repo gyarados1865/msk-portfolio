@@ -108,3 +108,11 @@ Not done or not verified:
 - Removed the arrow beside links and buttons. The footer login icon is now a flash.
 - Tests confirm each contact link appears in the footer and on the contact page once it is added at `/admin`, and stays hidden until then.
 - The browser tab icon is now the MSK logo.
+
+## 2026-12-25 — Certificate pages, delete dialog and phone app
+
+- Certificates open their own page with the certificate, badge and credential details. The owner's photo is also on the About page.
+- Deleting asks inside the page instead of with a browser popup. Publish now reports when the new version is live.
+- `mobile/` holds an Expo (SDK 58) admin app: sign in, add, edit, hide, delete, upload, publish and preview the live site.
+- Verified: website tests, lint, types and build. The app type-checks, bundles for Android and iPhone, and its main flows were run in a browser with sample data.
+- Not verified: the app on a physical phone, including its photo and PDF pickers, encrypted sign-in storage and website preview.
