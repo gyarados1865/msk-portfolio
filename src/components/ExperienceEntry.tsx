@@ -35,7 +35,7 @@ export function ExperienceEntry({
           </div>
         )}
         <span className="arrow-link" aria-hidden="true">
-          View details <span>↗</span>
+          View details
         </span>
       </div>
       {picture && (

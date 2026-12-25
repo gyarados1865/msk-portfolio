@@ -20,7 +20,7 @@ export function SocialLinks() {
               ? {}
               : { target: '_blank', rel: 'noreferrer' })}
           >
-            {label} <span aria-hidden="true">↗</span>
+            {label}
           </a>
         </li>
       ))}

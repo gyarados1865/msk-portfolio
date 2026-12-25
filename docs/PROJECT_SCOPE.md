@@ -54,7 +54,7 @@ A public portfolio where recruiters, clients and collaborators can see Sibtain's
 
 **Admin panel.**
 
-- A small lock icon at the bottom left of the footer opens `/admin`. Give it the label "Owner login" for screen readers. No other links to it; `noindex`, not in the sitemap.
+- A small flash icon at the bottom left of the footer opens `/admin`. Give it the label "Owner login" for screen readers. No other links to it; `noindex`, not in the sitemap.
 - One owner account, public sign-ups disabled.
 - Edit the about, skills and contact pages. Add, edit, delete and hide projects, certifications and experience. Upload images and a PDF CV.
 - Row Level Security on tables and Storage allows writes only from the owner's user ID. The icon and route are not security.
@@ -134,16 +134,16 @@ Report blockers (authentication, network, failing checks) as they are. Ask befor
 
 ## 10. Milestones
 
-| #   | Deliverable                                                         | Done when                                                        |
-| --- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| M0  | Inspect repo and remotes; write `PLAN.md`                           | Sibtain approves the plan                                        |
-| M1  | App setup, docs, lint, tests, hooks, CI                             | App runs and checks pass                                         |
-| M2  | Design tokens, layout, navigation, shared components                | Responsive on mobile and desktop                                 |
-| M3  | Data types and all pages                                            | Every route works from data files                                |
-| M4  | Filters, project details, certification tools, contact form         | A real test message arrives                                      |
-| M5  | Supabase schema, security policies, lock icon, admin panel, Publish | Owner can edit and publish; logged-out and non-owner writes fail |
-| M6  | Accessibility, SEO, performance, tests                              | Section 6 targets met                                            |
-| M7  | Vercel production, final docs                                       | Live URL checked on phone and desktop                            |
+| #   | Deliverable                                                          | Done when                                                        |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| M0  | Inspect repo and remotes; write `PLAN.md`                            | Sibtain approves the plan                                        |
+| M1  | App setup, docs, lint, tests, hooks, CI                              | App runs and checks pass                                         |
+| M2  | Design tokens, layout, navigation, shared components                 | Responsive on mobile and desktop                                 |
+| M3  | Data types and all pages                                             | Every route works from data files                                |
+| M4  | Filters, project details, certification tools, contact form          | A real test message arrives                                      |
+| M5  | Supabase schema, security policies, flash icon, admin panel, Publish | Owner can edit and publish; logged-out and non-owner writes fail |
+| M6  | Accessibility, SEO, performance, tests                               | Section 6 targets met                                            |
+| M7  | Vercel production, final docs                                        | Live URL checked on phone and desktop                            |
 
 ## 11. Definition of done
 
