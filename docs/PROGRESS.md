@@ -148,3 +148,8 @@ Not done or not verified:
 - Devices the owner has signed in on, the phone app's preview, `/admin` and local copies are not counted.
 - Verified: all 31 live security checks pass, and the section was viewed with sample numbers at 1280 px and 360 px.
 - Not verified: the section with the real owner login.
+
+## 2026-12-25 — Drafts removed from the repository
+
+- Removed `supabase/drafts.sql`, the old starter content in `src/data/content.ts` and the draft project details in the docs. The owner's records in the admin were not changed.
+- Verified: the built website is identical to the one before, apart from its build time. The details remain in the Git history.

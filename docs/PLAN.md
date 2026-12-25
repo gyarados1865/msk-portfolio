@@ -84,8 +84,7 @@ Source of truth: `docs/PROJECT_SCOPE.md`
 - Should the initial education status be “7th semester,” and what graduation date should be shown?
 - What exact headline, short intro, bio, goals, interests, current learning, and location wording should be public?
 - Which skills are approved, and should TypeScript, Python, SQL, PL/SQL, or MongoDB be included? Which skill levels, if any, are approved?
-- Which projects are public now, including exact names, spelling (`Feasto`/`FiestO`), status, role, features, technologies, screenshots, GitHub links, and live links?
-- How much of Educore is implemented, and is the Student Management API deployment live?
+- Which projects are public now, including exact names, spelling, status, role, features, technologies, screenshots, GitHub links, and live links?
 - What were the DecodeLabs role, dates, location, responsibilities, and work?
 - Which certificates are public, with issuer, dates, images/badges, IDs, codes, skills, and verification URLs?
 - What are the public GitHub, LinkedIn, Gmail/public email, and WhatsApp details?

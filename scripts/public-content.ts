@@ -1,45 +1,33 @@
 import { createClient } from '@supabase/supabase-js'
-import {
-  profile,
-  skills,
-  projects,
-  experience,
-  certifications,
-  published,
-} from '../src/data/content'
 import { parseRow, type Row } from '../src/lib/rows'
 import type { Snapshot } from '../src/data/public'
 
-export function localSnapshot(): Snapshot {
+/** Used by tests and by builds without a database. It holds no content. */
+export function emptySnapshot(): Snapshot {
   return {
-    profile: profile.verified
-      ? profile
-      : {
-          name: profile.name,
-          verified: false,
-          headline: '',
-          intro: '',
-          bio: '',
-          location: '',
-          education: '',
-          semester: '',
-          interests: [],
-          goals: [],
-          currentLearning: [],
-        },
-    skills: published(skills),
-    projects: published(projects),
-    certifications: published(certifications),
-    experience: published(experience),
+    profile: {
+      name: 'Muhammad Sibtain Khan',
+      verified: false,
+      headline: '',
+      intro: '',
+      bio: '',
+      location: '',
+      education: '',
+      semester: '',
+      interests: [],
+      goals: [],
+      currentLearning: [],
+    },
+    skills: [],
+    projects: [],
+    certifications: [],
+    experience: [],
     contact: null,
   }
 }
 
 export function fromRows(rows: Row[]): Snapshot {
-  const snapshot = localSnapshot()
-  snapshot.projects = []
-  snapshot.certifications = []
-  snapshot.experience = []
+  const snapshot = emptySnapshot()
   for (const row of rows) {
     if (row.is_published !== true || row.payload?.verified !== true) continue
     const parsed = parseRow(row)
@@ -65,7 +53,7 @@ export async function publicSnapshot(
 ): Promise<Snapshot> {
   const url = env.VITE_SUPABASE_URL
   const key = env.VITE_SUPABASE_ANON_KEY
-  if (!url && !key) return localSnapshot()
+  if (!url && !key) return emptySnapshot()
   if (!url || !key)
     throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
   if (!key.startsWith('sb_publishable_')) {
