@@ -54,9 +54,19 @@ export function filterCertifications(
   )
 }
 
+/** The longest accepted answers in the contact form. */
+export const contactLimits = {
+  name: 100,
+  email: 254,
+  organization: 150,
+  subject: 150,
+  message: 5000,
+}
+
 export function validateContact(values: {
   name: string
   email: string
+  organization?: string
   subject: string
   message: string
 }): Record<string, string> {
@@ -67,5 +77,8 @@ export function validateContact(values: {
   if (!values.subject.trim()) errors.subject = 'Subject is required.'
   if (values.message.trim().length < 10)
     errors.message = 'Message must be at least 10 characters.'
+  for (const [field, limit] of Object.entries(contactLimits))
+    if ((values[field as keyof typeof contactLimits] ?? '').length > limit)
+      errors[field] = `Use at most ${limit} characters.`
   return errors
 }

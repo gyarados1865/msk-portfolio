@@ -24,7 +24,7 @@ it.each([
     vi.stubGlobal('fetch', request)
     try {
       await handler(
-        { method: 'POST', headers: { authorization: 'Bearer test' } },
+        { method: 'POST', headers: { authorization: 'Bearer a.b.c' } },
         res,
       )
       expect(res.status).toHaveBeenCalledWith(status)
@@ -39,7 +39,33 @@ it.each([
   },
 )
 
-it.each([undefined, 'invalid', ['Bearer invalid']])(
+it('reports an unreachable database without queueing a deploy', async () => {
+  const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
+  const request = vi.fn().mockRejectedValue(new Error('offline'))
+  vi.stubEnv('SUPABASE_URL', 'https://test.invalid')
+  vi.stubEnv('SUPABASE_ANON_KEY', 'public-test-key')
+  vi.stubEnv('VERCEL_DEPLOY_HOOK_URL', 'https://hook.invalid')
+  vi.stubGlobal('fetch', request)
+  try {
+    await handler(
+      { method: 'POST', headers: { authorization: 'Bearer a.b.c' } },
+      res,
+    )
+    expect(res.status).toHaveBeenCalledWith(502)
+    expect(request).toHaveBeenCalledOnce()
+  } finally {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
+
+it.each([
+  undefined,
+  'invalid',
+  ['Bearer invalid'],
+  'Bearer not-a-token',
+  `Bearer a.b.${'c'.repeat(5000)}`,
+])(
   'rejects malformed authorization before any outbound requests',
   async (authorization) => {
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }

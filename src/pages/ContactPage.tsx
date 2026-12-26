@@ -4,7 +4,7 @@ import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { contact } from '../data/public'
 import { gmailDraft, type Message } from '../lib/contact'
-import { validateContact } from '../lib/content'
+import { contactLimits, validateContact } from '../lib/content'
 import { followPointer, resetPointer } from '../lib/motion'
 
 const initialValues = {
@@ -225,6 +225,7 @@ export function ContactPage() {
                 id: name,
                 name,
                 placeholder,
+                maxLength: contactLimits[name],
                 required: !optional,
                 value: values[name],
                 'aria-invalid': Boolean(error),

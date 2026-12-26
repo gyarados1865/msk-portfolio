@@ -168,3 +168,12 @@ Not done or not verified:
 - Messages in the owner list stay in view while scrolling.
 - No database change is needed. The phone app needs a new build to show the pin controls.
 - Checked in Chrome with test records at 1280 and 360 px. The pin controls were not tried on a physical phone.
+
+## 2026-12-26 — Security review
+
+- Reviewed secrets, Git history, sign-in, database rules, the publish endpoint, forms, headers and packages.
+- The content security policy now allows only this project's database and pictures. Other sites can no longer read pages through the browser.
+- The publish endpoint rejects malformed sessions before contacting the database, and handles services that do not answer.
+- Contact answers have length limits.
+- The phone app uses a fixed version of `minimatch`.
+- `20260101000006_security_audit.sql` limits visit counting. It must be applied with `supabase db push --remote=<ref>`.
