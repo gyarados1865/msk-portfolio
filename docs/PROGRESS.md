@@ -176,4 +176,4 @@ Not done or not verified:
 - The publish endpoint rejects malformed sessions before contacting the database, and handles services that do not answer.
 - Contact answers have length limits.
 - The phone app uses a fixed version of `minimatch`.
-- `20260101000006_security_audit.sql` limits visit counting. It must be applied with `supabase db push --remote=<ref>`.
+- `20260101000006_security_audit.sql` limits visit counting. It is applied to the live database.
