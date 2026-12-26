@@ -39,6 +39,44 @@ it.each([
   },
 )
 
+it.each([
+  [
+    'slow answer',
+    Object.assign(new Error(), { name: 'TimeoutError' }),
+    200,
+    { ok: true },
+  ],
+  ['no connection', new TypeError('offline'), 502, expect.anything()],
+  [
+    'refusal',
+    { ok: false, status: 429 },
+    502,
+    { error: 'Vercel refused the rebuild (429)' },
+  ],
+])('handles a deploy hook with a %s', async (_name, answer, status, body) => {
+  const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce({ ok: true, status: 200, json: async () => true })
+  if (answer instanceof Error) request.mockRejectedValueOnce(answer)
+  else request.mockResolvedValueOnce(answer)
+  vi.stubEnv('SUPABASE_URL', 'https://test.invalid')
+  vi.stubEnv('SUPABASE_ANON_KEY', 'public-test-key')
+  vi.stubEnv('VERCEL_DEPLOY_HOOK_URL', 'https://hook.invalid')
+  vi.stubGlobal('fetch', request)
+  try {
+    await handler(
+      { method: 'POST', headers: { authorization: 'Bearer a.b.c' } },
+      res,
+    )
+    expect(res.status).toHaveBeenCalledWith(status)
+    expect(res.json).toHaveBeenCalledWith(body)
+  } finally {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
+
 it('reports an unreachable database without queueing a deploy', async () => {
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
   const request = vi.fn().mockRejectedValue(new Error('offline'))
