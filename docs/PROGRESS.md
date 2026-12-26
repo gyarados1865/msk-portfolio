@@ -177,3 +177,8 @@ Not done or not verified:
 - Contact answers have length limits.
 - The phone app uses a fixed version of `minimatch`.
 - `20260101000006_security_audit.sql` limits visit counting. It is applied to the live database.
+
+## 2026-12-27 — False publish error
+
+- Publishing could report a failure although the rebuild had started, because the server waited only 8 seconds for Vercel. A slow answer now counts as started, and the editor waits for the new version as before.
+- A real refusal now shows Vercel's status code.

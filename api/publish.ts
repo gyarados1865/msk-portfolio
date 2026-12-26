@@ -9,7 +9,7 @@ type ResponseLike = {
 
 /** Returns nothing if the service cannot be reached in time. */
 const call = (url: string, options: RequestInit) =>
-  fetch(url, { ...options, signal: AbortSignal.timeout(8000) }).catch(
+  fetch(url, { ...options, signal: AbortSignal.timeout(15000) }).catch(
     () => undefined,
   )
 
@@ -44,8 +44,20 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     return res.status(502).json({ error: 'Could not check owner access' })
   if ((await ownerResponse.json()) !== true)
     return res.status(403).json({ error: 'Owner access required' })
-  const deployResponse = await call(deployHook, { method: 'POST' })
-  if (!deployResponse?.ok)
-    return res.status(502).json({ error: 'Deploy hook failed' })
+  try {
+    const deploy = await fetch(deployHook, {
+      method: 'POST',
+      signal: AbortSignal.timeout(20000),
+    })
+    if (!deploy.ok)
+      return res
+        .status(502)
+        .json({ error: `Vercel refused the rebuild (${deploy.status})` })
+  } catch (error) {
+    // A slow answer does not mean that the rebuild failed to start. The editor
+    // waits for the new version, so it finds out what really happened.
+    if ((error as Error).name !== 'TimeoutError')
+      return res.status(502).json({ error: 'Could not reach Vercel' })
+  }
   return res.status(200).json({ ok: true })
 }
