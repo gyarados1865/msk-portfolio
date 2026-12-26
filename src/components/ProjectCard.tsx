@@ -18,11 +18,6 @@ export function ProjectCard({ project }: { project: Project }) {
         <Link to={`/projects/${project.slug}`}>{project.name}</Link>
       </h2>
       <p>{project.summary}</p>
-      <div className="tag-list">
-        {project.stack.map((tech) => (
-          <span key={tech}>{tech}</span>
-        ))}
-      </div>
       <span className="arrow-link" aria-hidden="true">
         View project
       </span>

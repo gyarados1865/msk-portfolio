@@ -153,3 +153,9 @@ Not done or not verified:
 
 - Removed `supabase/drafts.sql`, the old starter content in `src/data/content.ts` and the draft project details in the docs. The owner's records in the admin were not changed.
 - Verified: the built website is identical to the one before, apart from its build time. The details remain in the Git history.
+
+## 2026-12-26 — Phone home page and project cards
+
+- Project cards no longer list skills. They are shown on each project's own page, and the technology filter still works.
+- On phones up to 600 px wide, the two main buttons fill the width and the contact links share one line, also in the footer.
+- Verified at 320, 360 and 412 px. The home page header, top section and footer measure the same as before at 1280 px.
