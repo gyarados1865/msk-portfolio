@@ -41,6 +41,28 @@ const texts = (value: unknown) =>
     ? value.filter((item): item is string => typeof item === 'string')
     : []
 
+/** Every skill name in a Skills record, without repeats. */
+export const skillNames = (payload: Record<string, unknown> = {}) => [
+  ...new Set(skillFields.flatMap(([name]) => texts(payload[name]))),
+]
+
+/** Skills in the order they were added, newest first. */
+export function newestSkills(
+  previous: Record<string, unknown> | undefined,
+  next: Record<string, unknown>,
+) {
+  const before = skillNames(previous)
+  const now = skillNames(next)
+  // Nothing is newer than the rest when the list is first filled in.
+  const added = before.length
+    ? now.filter((name) => !before.includes(name)).reverse()
+    : []
+  const known = texts(previous?.newest).filter(
+    (name) => now.includes(name) && !added.includes(name),
+  )
+  return [...added, ...known]
+}
+
 /**
  * The Skills record with the skills of a saved role or project added.
  * Returns nothing if there is nothing to add. Drafts are left out, because
@@ -65,10 +87,15 @@ export function addSkills(
     next[group] = [...texts(next[group]), skill]
     added.push(skill)
   }
-  return added.length ? { payload: next, added } : undefined
+  if (!added.length) return
+  next.newest = newestSkills(current?.payload, next)
+  return { payload: next, added }
 }
 
-type Answer<T> = PromiseLike<{ data: T; error: { message: string } | null }>
+export type Answer<T> = PromiseLike<{
+  data: T
+  error: { message: string } | null
+}>
 
 /** Reads the newest Skills record, adds what is missing and saves it. */
 export async function syncSkills(

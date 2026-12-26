@@ -159,3 +159,12 @@ Not done or not verified:
 - Project cards no longer list skills. They are shown on each project's own page, and the technology filter still works.
 - On phones up to 600 px wide, the two main buttons fill the width and the contact links share one line, also in the footer.
 - Verified at 320, 360 and 412 px. The home page header, top section and footer measure the same as before at 1280 px.
+
+## 2026-12-26 — Pinned projects and skills
+
+- The owner can pin up to 3 projects and 6 skills to the home page, on the website and in the phone app. The newest ones fill any free places.
+- Projects have a Pin button in the list. Skills are pinned in the Skills form.
+- The Skills record now remembers the order in which skills are added. Skills added before this keep their old order.
+- Messages in the owner list stay in view while scrolling.
+- No database change is needed. The phone app needs a new build to show the pin controls.
+- Checked in Chrome with test records at 1280 and 360 px. The pin controls were not tried on a physical phone.

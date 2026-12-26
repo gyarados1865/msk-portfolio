@@ -31,6 +31,8 @@ export type Skill = Verification & {
   id: string
   name: string
   category: SkillCategory
+  /** Place on the home page. Pinned skills come first, then the newest. */
+  homeOrder?: number
   level?: 'Learning' | 'Familiar' | 'Working Knowledge' | 'Proficient'
 }
 
@@ -54,6 +56,8 @@ export type Project = Verification & {
   associatedWith?: string
   githubUrl?: string
   liveUrl?: string
+  /** Shown on the home page before newer projects. */
+  pinned?: boolean
 }
 
 export type Contact = {

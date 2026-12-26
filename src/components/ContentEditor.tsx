@@ -7,6 +7,7 @@ import {
   groups,
   kinds,
   lines,
+  pinChoices,
   slugify,
   suggestionsFrom,
   toForm,
@@ -180,7 +181,11 @@ export function ContentEditor({
         value={values[field.name] ?? ''}
         busy={busy}
         min={field.after && values[field.after]}
-        suggestions={field.suggest && suggestions[field.suggest]}
+        suggestions={
+          field.type === 'pins'
+            ? pinChoices(values)
+            : field.suggest && suggestions[field.suggest]
+        }
         onChange={(value) => set(field.name, value)}
         onUpload={(files) => upload(field, files)}
       />

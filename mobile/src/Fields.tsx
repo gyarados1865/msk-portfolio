@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native'
 import { joinDate } from '../../src/lib/dates'
-import { lines, type Field } from '../../src/lib/editor'
+import { changePins, lines, type Field } from '../../src/lib/editor'
 import { themed, useTheme } from './theme'
 import { Button, Select, TextButton } from './ui'
 
@@ -78,6 +78,8 @@ function Control(props: Props) {
       return <Media {...props} />
     case 'tags':
       return <Tags {...props} />
+    case 'pins':
+      return <Pins {...props} />
     case 'month':
     case 'date':
       return <DateParts {...props} />
@@ -266,6 +268,47 @@ function Tags({ field, value, suggestions = [], onChange }: Props) {
   )
 }
 
+function Pins({ field, value, suggestions = [], onChange }: Props) {
+  const { mode, color, shared } = useTheme()
+  const styles = sheet[mode]
+  const pinned = lines(value).filter((item) => suggestions.includes(item))
+  const full = pinned.length >= (field.max ?? Infinity)
+  return (
+    <View style={styles.gap}>
+      <Text style={shared.note}>
+        {suggestions.length
+          ? `${pinned.length} of ${field.max} pinned`
+          : 'Add skills above first.'}
+      </Text>
+      <View style={styles.tags}>
+        {suggestions.map((name) => {
+          const on = pinned.includes(name)
+          const disabled = full && !on
+          return (
+            <Pressable
+              key={name}
+              accessibilityRole="button"
+              accessibilityLabel={`${on ? 'Unpin' : 'Pin'} ${name}`}
+              accessibilityState={{ selected: on, disabled }}
+              disabled={disabled}
+              style={[
+                styles.tag,
+                on && { backgroundColor: color.accent },
+                disabled && styles.off,
+              ]}
+              onPress={() => onChange(changePins(value, suggestions, name))}
+            >
+              <Text style={[styles.tagText, on && { color: color.onAccent }]}>
+                {name}
+              </Text>
+            </Pressable>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
+
 function Media({ field, value, busy, onChange, onAddMedia }: Props) {
   const { mode } = useTheme()
   const styles = sheet[mode]
@@ -335,6 +378,7 @@ const sheet = themed((color) => ({
     borderRadius: 8,
     borderColor: color.accentLine,
   },
+  off: { opacity: 0.4 },
   offered: { borderStyle: 'dashed' },
   tagText: { color: color.text, fontSize: 15 },
   remove: { color: color.accentText, fontSize: 18 },

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { kinds, mediaPaths, rowState, rowTitle } from '../../src/lib/editor'
+import { maxProjects, togglePin } from '../../src/lib/pins'
 import type { Kind, Row } from '../../src/lib/rows'
 import { removeMedia } from './media'
 import { themed, useTheme } from './theme'
@@ -50,6 +51,28 @@ export function Content({
       ),
     )
     setStatus('Saved. Publish to update the website.')
+  }
+  async function pin(row: Row) {
+    const result = await togglePin(row, {
+      load: () =>
+        client
+          .from('content_items')
+          .select('id,kind,slug,payload,is_published')
+          .eq('kind', 'project'),
+      save: (id, payload) =>
+        client
+          .from('content_items')
+          .update({ payload })
+          .eq('id', id)
+          .select('id,kind,slug,payload,is_published')
+          .single(),
+    })
+    const saved = result.row
+    if (saved)
+      setRows((current) =>
+        current.map((item) => (item.id === saved.id ? saved : item)),
+      )
+    setStatus(result.note)
   }
   async function remove(row: Row) {
     setDeleting(null)
@@ -105,6 +128,12 @@ export function Content({
                   />
                 )}
               </View>
+              {value === 'project' && items.length > 0 && (
+                <Text style={styles.tip}>
+                  Pin up to {maxProjects} projects to the home page. Your newest
+                  projects fill any free places.
+                </Text>
+              )}
               {items.map((row) => (
                 <View key={row.id} style={styles.row}>
                   <Text style={shared.body}>{rowTitle(row)}</Text>
@@ -117,6 +146,15 @@ export function Content({
                     {rowState(row)}
                   </Text>
                   <View style={styles.actions}>
+                    {value === 'project' &&
+                      (row.payload.pinned === true ||
+                        row.payload.verified === true) && (
+                        <TextButton
+                          title={row.payload.pinned ? 'Unpin' : 'Pin'}
+                          label={`${row.payload.pinned ? 'Unpin' : 'Pin'} ${rowTitle(row)}`}
+                          onPress={() => pin(row)}
+                        />
+                      )}
                     <TextButton
                       title="Edit"
                       label={`Edit ${rowTitle(row)}`}
@@ -191,6 +229,7 @@ const sheet = themed((color) => ({
     paddingBottom: 4,
     marginTop: 10,
   },
+  tip: { color: color.muted, fontSize: 14, lineHeight: 20, marginTop: 10 },
   actions: { flexDirection: 'row', gap: 24 },
   bar: {
     borderTopWidth: 1,
