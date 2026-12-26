@@ -2049,3 +2049,29 @@ main:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* Keeps the link at the bottom when cards in a row differ in height. */
+.project-card .arrow-link {
+  margin-top: auto;
+  padding-top: 1.3rem;
+}
+
+/* Phones: the main buttons fill the width and the links share one line. */
+@media (max-width: 600px) {
+  .hero .button {
+    flex: 1;
+    justify-content: center;
+  }
+  .social-links,
+  .site-footer .social-links {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    width: 100%;
+    font-size: clamp(0.75rem, 3.8vw, 1rem);
+  }
+  .social-links a {
+    display: inline-block;
+    padding: 0.7rem 0;
+  }
+}
