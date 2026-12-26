@@ -2075,3 +2075,38 @@ main:focus {
     padding: 0.7rem 0;
   }
 }
+
+.pin-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pin-field button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  color: var(--soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.pin-field button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--on-accent, #0b0d10);
+  background: var(--accent);
+}
+.pin-field button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pin-field small {
+  width: 100%;
+}
+/* Messages stay in view while scrolling through the list. */
+.admin-editor > [role='status']:not(:empty) {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 5;
+  width: fit-content;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--accent-line);
+  background: var(--bg);
+}

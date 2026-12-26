@@ -34,6 +34,7 @@ it('adds only missing skills, each to its group', () => {
     languages: ['C#', 'C'],
     tools: ['Figma'],
     mobile: ['React Native'],
+    newest: ['Figma', 'C', 'C#', 'React Native', 'React'],
   })
   expect(
     addSkills('project', { verified: true, stack: ['Java'] }, null)?.added,
@@ -66,7 +67,13 @@ it('updates the newest record without showing it, or creates one', async () => {
   })
   expect(save.mock.calls[0]).toEqual([
     's',
-    { payload: { ...skills.payload, frontend: ['React'] } },
+    {
+      payload: {
+        ...skills.payload,
+        frontend: ['React'],
+        newest: ['React'],
+      },
+    },
   ])
   expect(result.row?.is_published).toBe(false)
   expect(result.note).toContain('Added to Skills: React.')
@@ -79,7 +86,7 @@ it('updates the newest record without showing it, or creates one', async () => {
     {
       kind: 'skills',
       slug: 'skills',
-      payload: { frontend: ['React'], verified: true },
+      payload: { frontend: ['React'], newest: [], verified: true },
       is_published: true,
     },
   ])

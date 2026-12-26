@@ -15,6 +15,7 @@ import {
   groups,
   kinds,
   lines,
+  pinChoices,
   rowTitle,
   slugify,
   suggestionsFrom,
@@ -200,7 +201,11 @@ export function Editor({
         field={field}
         value={values[field.name] ?? ''}
         busy={busy}
-        suggestions={field.suggest && suggestions[field.suggest]}
+        suggestions={
+          field.type === 'pins'
+            ? pinChoices(values)
+            : field.suggest && suggestions[field.suggest]
+        }
         onChange={(value) => set(field.name, value)}
         onAddMedia={() => addMedia(field)}
       />

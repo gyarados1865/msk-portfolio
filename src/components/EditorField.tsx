@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { joinDate } from '../lib/dates'
-import { lines, mediaPath, type Field } from '../lib/editor'
+import { changePins, lines, mediaPath, type Field } from '../lib/editor'
 import { imageTypes } from '../lib/images'
 
 const months = [
@@ -37,6 +37,7 @@ export function EditorField(props: Props) {
     return <MediaField {...props} />
   if (field.type === 'month') return <MonthField {...props} />
   if (field.type === 'tags') return <TagField {...props} />
+  if (field.type === 'pins') return <PinField {...props} />
   if (field.type === 'check')
     return (
       <label className="check-field">
@@ -228,6 +229,31 @@ function TagField({ field, value, suggestions = [], onChange }: Props) {
       />
       {field.hint && <small>{field.hint}</small>}
     </div>
+  )
+}
+
+function PinField({ field, value, suggestions = [], onChange }: Props) {
+  const pinned = lines(value).filter((item) => suggestions.includes(item))
+  const full = pinned.length >= (field.max ?? Infinity)
+  return (
+    <fieldset className="pin-field">
+      <legend>
+        {field.label} ({pinned.length} of {field.max})
+      </legend>
+      {suggestions.map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={pinned.includes(name)}
+          disabled={full && !pinned.includes(name)}
+          onClick={() => onChange(changePins(value, suggestions, name))}
+        >
+          {name}
+        </button>
+      ))}
+      {!suggestions.length && <small>Add skills above first.</small>}
+      {field.hint && <small>{field.hint}</small>}
+    </fieldset>
   )
 }
 

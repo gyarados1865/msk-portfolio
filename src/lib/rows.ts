@@ -135,6 +135,7 @@ export function parseRow(row: Row): ParsedRow {
         screenshots: list('screenshots').map(link),
         githubUrl: link(text('githubUrl')),
         liveUrl: link(text('liveUrl')),
+        pinned: data.pinned === true,
       },
     }
   }
@@ -204,7 +205,8 @@ export function parseRow(row: Row): ParsedRow {
         cvUrl: link(text('cvUrl')),
       },
     }
-  if (row.kind === 'skills')
+  if (row.kind === 'skills') {
+    const order = [...new Set([...list('pinned'), ...list('newest')])]
     return {
       kind: 'skills',
       item: skillFields.flatMap(([field, category]) =>
@@ -213,9 +215,11 @@ export function parseRow(row: Row): ParsedRow {
           name,
           category,
           verified: true,
+          homeOrder: order.includes(name) ? order.indexOf(name) : order.length,
         })),
       ),
     }
+  }
   if (row.kind === 'contact') {
     const email = text('email', true)
     if (!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(email))

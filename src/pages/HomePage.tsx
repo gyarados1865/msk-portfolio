@@ -16,11 +16,12 @@ import {
   skills,
 } from '../data/public'
 import { followPointer, resetPointer } from '../lib/motion'
+import { homeProjects, homeSkills } from '../lib/pins'
 
 export function HomePage() {
-  const publicProjects = published(projects).slice(0, 3)
+  const publicProjects = homeProjects(published(projects))
   const allSkills = published(skills)
-  const publicSkills = allSkills.slice(0, 6)
+  const publicSkills = homeSkills(allSkills)
   const recentExperience = published(experience).slice(0, 2)
   const recentCertifications = published(certifications)
     .sort((a, b) => b.completionDate.localeCompare(a.completionDate))

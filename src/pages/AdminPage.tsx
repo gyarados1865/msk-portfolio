@@ -5,6 +5,7 @@ import { VisitorStats } from '../components/VisitorStats'
 import { RouteMeta } from '../components/RouteMeta'
 import { SectionHeading } from '../components/SectionHeading'
 import { kinds, mediaPaths, rowState, rowTitle } from '../lib/editor'
+import { maxProjects, togglePin } from '../lib/pins'
 import { builtAt, requestPublish, waitForBuild } from '../lib/publish'
 import { markOwnerDevice } from '../lib/visits'
 import type { Kind, Row } from '../lib/rows'
@@ -146,6 +147,30 @@ export default function AdminPage() {
       ),
     )
     setStatus('Saved. Publish to update the website.')
+  }
+  async function pin(row: Row) {
+    if (!supabase) return
+    const client = supabase
+    const result = await togglePin(row, {
+      load: () =>
+        client
+          .from('content_items')
+          .select('id,kind,slug,payload,is_published')
+          .eq('kind', 'project'),
+      save: (id, payload) =>
+        client
+          .from('content_items')
+          .update({ payload })
+          .eq('id', id)
+          .select('id,kind,slug,payload,is_published')
+          .single(),
+    })
+    const saved = result.row
+    if (saved)
+      setRows((current) =>
+        current.map((item) => (item.id === saved.id ? saved : item)),
+      )
+    setStatus(result.note)
   }
   async function remove(row: Row) {
     if (!supabase) return
@@ -331,6 +356,12 @@ export default function AdminPage() {
                   </button>
                 )}
               </div>
+              {value === 'project' && (
+                <p className="muted">
+                  Pin up to {maxProjects} projects to the home page. Your newest
+                  projects fill any free places.
+                </p>
+              )}
               {rows
                 .filter((row) => row.kind === value)
                 .map((row) => (
@@ -340,6 +371,17 @@ export default function AdminPage() {
                       <small>{rowState(row)}</small>
                     </span>
                     <span className="row-actions">
+                      {value === 'project' &&
+                        (row.payload.pinned === true ||
+                          row.payload.verified === true) && (
+                          <button
+                            className="text-button"
+                            aria-label={`${row.payload.pinned ? 'Unpin' : 'Pin'} ${rowTitle(row)}`}
+                            onClick={() => pin(row)}
+                          >
+                            {row.payload.pinned ? 'Unpin' : 'Pin'}
+                          </button>
+                        )}
                       {(row.is_published || row.payload.verified === true) && (
                         <button
                           className="text-button"

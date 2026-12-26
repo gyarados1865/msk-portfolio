@@ -10,6 +10,8 @@ import {
   type Kind,
   type Row,
 } from './rows'
+import { maxSkills } from './pins'
+import { newestSkills, skillNames } from './skills'
 
 export type Field = {
   name: string
@@ -19,6 +21,7 @@ export type Field = {
     | 'area'
     | 'lines'
     | 'tags'
+    | 'pins'
     | 'month'
     | 'date'
     | 'url'
@@ -33,6 +36,7 @@ export type Field = {
   required?: boolean
   hint?: string
   placeholder?: string
+  /** Most letters, or most choices for pins. */
   max?: number
   /** Sits beside the next half-width field on wide screens. */
   half?: boolean
@@ -162,6 +166,18 @@ export const groups: Record<Kind, Group[]> = {
         type: 'tags' as const,
         suggest: 'skills' as const,
       })),
+    },
+    {
+      title: 'Home page',
+      fields: [
+        {
+          name: 'pinned',
+          label: 'Pinned skills',
+          type: 'pins',
+          max: maxSkills,
+          hint: `Choose up to ${maxSkills}. Your newest skills fill any free places.`,
+        },
+      ],
     },
   ],
   contact: [
@@ -475,7 +491,7 @@ export function fieldsOf(kind: Kind) {
   return groups[kind].flatMap((group) => group.fields)
 }
 export type FormValues = Record<string, string>
-const listTypes = ['lines', 'tags', 'images']
+const listTypes = ['lines', 'tags', 'pins', 'images']
 
 export function toForm(kind: Kind, payload: Record<string, unknown>) {
   const values: FormValues = {}
@@ -556,6 +572,13 @@ export function buildRecord(
     } as Record<string, unknown>,
     is_published: verified && shown,
   }
+  if (kind === 'skills') {
+    const names = skillNames(record.payload)
+    record.payload.pinned = (record.payload.pinned as string[]).filter((name) =>
+      names.includes(name),
+    )
+    record.payload.newest = newestSkills(row?.payload, record.payload)
+  }
   if (!record.slug) throw new Error('Add a name or a slug.')
   const problem = findProblem(kind, values, verified)
   if (problem) throw new Error(problem)
@@ -585,8 +608,12 @@ export function rowTitle(row: Row) {
 }
 
 export function rowState(row: Row) {
-  if (row.is_published) return 'Shown'
-  return row.payload.verified === true ? 'Hidden' : 'Draft, not confirmed'
+  const state = row.is_published
+    ? 'Shown'
+    : row.payload.verified === true
+      ? 'Hidden'
+      : 'Draft, not confirmed'
+  return row.payload.pinned === true ? `${state}, pinned to home page` : state
 }
 
 /** Values already used elsewhere, offered while typing. */
@@ -608,6 +635,25 @@ export function suggestionsFrom(rows: Row[]) {
     skills: collect((field) => field.suggest === 'skills'),
     organizations: collect((field) => field.name === 'organization'),
   }
+}
+
+/** The skills typed in the Skills form, which can be pinned. */
+export function pinChoices(values: FormValues) {
+  return skillNames(
+    Object.fromEntries(
+      Object.entries(values).map(([name, value]) => [name, lines(value)]),
+    ),
+  )
+}
+
+/** Pins or unpins one skill. Pins of removed skills do not count. */
+export function changePins(value: string, choices: string[], name: string) {
+  const pinned = lines(value).filter((item) => choices.includes(item))
+  return (
+    pinned.includes(name)
+      ? pinned.filter((item) => item !== name)
+      : [...pinned, name]
+  ).join('\n')
 }
 
 export function lines(value: string) {
